@@ -2,6 +2,7 @@ import { useId, useState } from 'react'
 import type { ExperienceEntry } from '../data/experience'
 import { useLanguage } from '../i18n/LanguageContext'
 import DetailsDialog from './DetailsDialog'
+import ScanDemo from './ScanDemo'
 import TechTags from './TechTags'
 
 type DetailGroup = ExperienceEntry['details'][number]
@@ -89,6 +90,11 @@ export default function ExperienceDialog({ job, request }: { job: ExperienceEntr
   return (
     <DetailsDialog title={job.role} organization={job.company} period={job.period} request={request}>
       <p className="leading-relaxed text-muted">{job.summary}</p>
+      {job.id === 'emitech' && (
+        <div className="rounded-xl border border-line bg-bg p-4 sm:p-5">
+          <ScanDemo />
+        </div>
+      )}
       {job.details.some((group) => group.framework) ? (
         <WorkStages details={job.details} request={request} />
       ) : (

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../i18n/LanguageContext'
 import ExperienceDialog from './ExperienceDialog'
 import SectionHeading from './SectionHeading'
@@ -19,13 +19,38 @@ function CompanyMark({ name, logo }: { name: string; logo?: string }) {
 export default function Experience() {
   const { t } = useLanguage()
   const [selection, setSelection] = useState<{ id: string }>()
+  const timeline = useRef<HTMLDivElement>(null)
+
+  // зажигаем ромбы, когда до них доходит заполнение линии
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const root = timeline.current
+      const fill = root?.querySelector('.experience-timeline-fill')?.getBoundingClientRect()
+      root?.querySelectorAll('.experience-event').forEach((event) => {
+        const markerY = event.getBoundingClientRect().top + 26
+        event.classList.toggle('is-reached', !!fill && fill.height > 0 && fill.bottom >= markerY)
+      })
+    }
+    const schedule = () => { frame ||= requestAnimationFrame(update) }
+    schedule()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+    }
+  }, [])
+
   const selectedJob = t.experience.find((job) => job.id === selection?.id)
 
   return (
     <section id="experience" className="section-shell">
       <SectionHeading section="experience" title={t.sections.experience.title} />
 
-      <div className="experience-timeline mt-8">
+      <div ref={timeline} className="experience-timeline mt-8">
         <span className="experience-timeline-fill" aria-hidden="true" />
         <ol className="space-y-3 pl-5 sm:space-y-4 sm:pl-8" role="list">
           {t.experience.map((job) => {

@@ -34,7 +34,7 @@ function ProjectCard({ project }: { project: Project }) {
         {(project.href || project.demoHref) && (
           <div className="mt-4 flex flex-wrap gap-2 text-sm">
             {project.demoHref && (
-              <a href={project.demoHref} target="_blank" rel="noreferrer" className="button" aria-label={`${t.projectLabels.demo} · ${project.name}`}>
+              <a data-demo href={project.demoHref} target="_blank" rel="noreferrer" className="button" aria-label={`${t.projectLabels.demo} · ${project.name}`}>
                 {t.projectLabels.demo}
               </a>
             )}

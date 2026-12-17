@@ -19,7 +19,7 @@ const emitech = {
 const aventra = {
   id: 'aventra',
   company: 'Aventra',
-  technologies: ['Python', 'Flask', 'JavaScript', 'HTML5', 'CSS3', 'Jinja', 'REST API', 'Docker', 'Git', 'GitLab'],
+  technologies: ['Python', 'FastAPI', 'JavaScript', 'HTML5', 'CSS3', 'Jinja', 'REST API', 'Docker', 'Git', 'GitLab'],
 }
 const fnd = {
   id: 'fnd',
@@ -70,7 +70,7 @@ export const experience: Record<Lang, ExperienceEntry[]> = {
       period: 'Ноябрь 2023 — август 2024',
       summary: 'Разработка и поддержка внутренней веб-платформы для управления бизнес-процессами, заказами, клиентами, платежами и коллекциями товаров.',
       details: [{ items: [
-        'Разрабатывал и поддерживал фронтенд и бэкенд на Python, Flask, JavaScript и Jinja.',
+        'Разрабатывал и поддерживал фронтенд и бэкенд на Python, FastAPI, JavaScript и Jinja.',
         'Реализовал административные интерфейсы для управления заказами, клиентами, коллекциями товаров и платежами.',
         'Проектировал и расширял эндпоинты REST API.',
         'Реализовал экспорт клиентских данных и результатов измерений в XLSX и DOCX.',
@@ -133,7 +133,7 @@ export const experience: Record<Lang, ExperienceEntry[]> = {
       period: 'November 2023 – August 2024',
       summary: 'Development and maintenance of an internal web platform for managing business processes, orders, customers, payments and product collections.',
       details: [{ items: [
-        'Developed and maintained frontend and backend functionality using Python, Flask, JavaScript and Jinja.',
+        'Developed and maintained frontend and backend functionality using Python, FastAPI, JavaScript and Jinja.',
         'Implemented administrative interfaces for managing orders, customers, product collections and payments.',
         'Designed and extended REST API endpoints.',
         'Implemented customer data and measurement results export to XLSX and DOCX.',
