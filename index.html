@@ -10,23 +10,57 @@
           var saved = localStorage.getItem('preferred-theme');
           var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
           if (dark) document.documentElement.classList.add('dark');
+          var lang = localStorage.getItem('preferred-lang');
+          if (lang === 'ru' || lang === 'en') document.documentElement.lang = lang;
         } catch (e) {}
       })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="/project.ico" />
-    <title>Александр Ипанов </title>
-    <meta name="description" content="Портфолио и резюме Александра Ипанова, Frontend-разработчика (React, Vue, TypeScript)" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
-    <script type="module" crossorigin src="/assets/index-rzrIEWRC.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-D6xMkFgv.css">
+    <link rel="icon" href="/owl-medallion.svg" type="image/svg+xml" />
+    <style>
+      .startup-status {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: #fcfbfa;
+      }
+      .dark .startup-status { background: #121214; }
+      .startup-status span { position: absolute; clip-path: inset(50%); }
+      html:not([lang="en"]) .startup-status [lang="en"],
+      html[lang="en"] .startup-status [lang="ru"] { display: none; }
+      @media (prefers-reduced-motion: no-preference) {
+        .startup-status img { animation: kindle 850ms ease-in-out infinite alternate; }
+        @keyframes kindle {
+          from { opacity: 0.65; }
+          to { filter: drop-shadow(0 0 7px #e5484d80); }
+        }
+      }
+    </style>
+    <title>Александр Ипанов | Frontend и Full Stack</title>
+    <meta name="description" content="Портфолио Александра Ипанова, Frontend и Full Stack разработчика. Коммерческий опыт, проекты и контакты." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://aleksandr.is-a.dev/" />
+    <meta property="og:title" content="Александр Ипанов | Frontend и Full Stack" />
+    <meta property="og:description" content="Портфолио Александра Ипанова, Frontend и Full Stack разработчика. Коммерческий опыт, проекты и контакты." />
+    <meta property="og:image" content="https://aleksandr.is-a.dev/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Aleksandr Ipanov — Frontend &amp; Full Stack Developer" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="module" crossorigin src="/assets/index-DQLzOPyh.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DSIgTmsL.css">
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="startup-status" role="status">
+        <img src="/owl-medallion.svg" width="40" height="40" alt="" />
+        <span lang="ru">Загрузка портфолио</span>
+        <span lang="en">Loading portfolio</span>
+      </div>
+    </div>
   </body>
 </html>

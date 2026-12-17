@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/owl-medallion.svg" type="image/svg+xml" />
+    <title>404 · Wind's howling.</title>
+    <script>
+      try {
+        const theme = localStorage.getItem('preferred-theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+        const language = localStorage.getItem('preferred-lang');
+        if (language === 'en' || (language !== 'ru' && !navigator.language.startsWith('ru'))) {
+          document.documentElement.lang = 'en';
+        }
+      } catch {}
+    </script>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#fcfbfa, #121214);
+        --ink: light-dark(#181414, #f4f4f5);
+        --muted: light-dark(#6c6565, #a1a1aa);
+        --line: light-dark(#e5e1de, #303036);
+        --accent: light-dark(#a32731, #ff858a);
+        font-family: system-ui, sans-serif;
+      }
+      :root[data-theme="light"] { color-scheme: light; }
+      :root[data-theme="dark"] { color-scheme: dark; }
+      body {
+        display: grid;
+        min-height: 100dvh;
+        margin: 0;
+        padding: 1.25rem;
+        box-sizing: border-box;
+        place-items: center;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      main {
+        width: min(100%, 38rem);
+        box-sizing: border-box;
+        padding: clamp(1.5rem, 5vw, 3rem);
+        border: 1px solid var(--line);
+        border-radius: 0.75rem;
+      }
+      img { display: block; }
+      .code { color: var(--accent); margin: 1.25rem 0 0.5rem; }
+      h1 { font-size: clamp(2rem, 6vw, 3.75rem); line-height: 1.1; margin: 0; }
+      .message { color: var(--muted); line-height: 1.6; margin: 1rem 0 1.5rem; }
+      a { color: var(--accent); text-underline-offset: 0.25em; }
+      a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+      html[lang="ru"] .en, html[lang="en"] .ru { display: none; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/owl-medallion.svg" width="44" height="44" alt="" />
+      <p class="code">404</p>
+      <h1 lang="en">Wind's howling</h1>
+      <p class="message ru">Страница не найдена.</p>
+      <p class="message en">Page not found.</p>
+      <a class="ru" href="/">Вернуться на главную</a>
+      <a class="en" href="/">Back to the homepage</a>
+    </main>
+  </body>
+</html>
