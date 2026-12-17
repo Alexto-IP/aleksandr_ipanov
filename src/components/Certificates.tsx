@@ -6,31 +6,23 @@ export default function Certificates() {
 
   return (
     <section id="certificates" className="border-y border-line/70 bg-panel/60">
-      <div className="mx-auto max-w-5xl px-6 py-24">
-        <SectionHeading eyebrow={t.sections.certificates.eyebrow} title={t.sections.certificates.title} />
+      <div className="section-shell">
+        <SectionHeading section="certificates" title={t.sections.certificates.title} />
 
-        <div className="mt-12 grid gap-5 md:grid-cols-2">
-          {t.certificates.map((c, i) => (
-            <a
-              key={c.name}
-              href={c.href}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`${c.name} — ${t.certificatesLabels.view}`}
-              className="reveal group flex flex-col rounded-2xl border border-line bg-bg p-6 transition-colors hover:border-accent/60"
-              style={{ animationDelay: `${i * 70}ms` }}
-            >
-              <p className="text-xs text-muted">
-                {t.certificatesLabels.issued}: {c.date}
+        <ul className="mt-6 divide-y divide-line border-y border-line" role="list">
+          {t.certificates.map((c) => (
+            <li key={c.name} className="grid gap-x-4 gap-y-2 py-3.5 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] sm:items-baseline sm:py-4">
+              <h3 className="min-w-0 text-sm font-semibold text-ink">{c.name}</h3>
+              <p className="flex flex-wrap gap-x-2 gap-y-1 text-sm text-muted">
+                <span>{c.issuer}</span>
+                <span><span aria-hidden="true" className="mr-2">·</span>{c.date}</span>
               </p>
-              <h3 className="mt-2 text-base font-semibold tracking-tight text-ink transition-colors group-hover:text-accent">
-                {c.name}
-              </h3>
-              <p className="mt-1 flex-1 text-sm text-muted">{c.issuer}</p>
-              <span className="mt-5 text-sm font-medium text-accent">{t.certificatesLabels.view} ↗</span>
-            </a>
+              <a href={c.href} target="_blank" rel="noreferrer" aria-label={`${t.certificatesLabels.view} · ${c.name}`} className="text-link w-fit text-sm font-medium text-accent">
+                {t.certificatesLabels.view}
+              </a>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   )

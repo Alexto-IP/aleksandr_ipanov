@@ -96,8 +96,18 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
+    const { title, description } = content[lang].meta
     document.documentElement.lang = lang
-    document.title = content[lang].meta.title
+    document.title = title
+    for (const [selector, value] of [
+      ['meta[name="description"]', description],
+      ['meta[property="og:title"]', title],
+      ['meta[property="og:description"]', description],
+      ['meta[property="og:locale"]', lang === 'ru' ? 'ru_RU' : 'en_US'],
+      ['meta[property="og:locale:alternate"]', lang === 'ru' ? 'en_US' : 'ru_RU'],
+    ]) {
+      document.querySelector(selector)?.setAttribute('content', value)
+    }
   }, [lang])
 
   const value = useMemo<LanguageContextValue>(

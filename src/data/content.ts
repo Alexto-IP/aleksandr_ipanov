@@ -1,21 +1,11 @@
+import { experience, type ExperienceEntry } from './experience'
+
 export type Lang = 'ru' | 'en'
 
 export interface ContactLink {
   label: string
   value: string
   href: string
-}
-
-export interface ExperienceEntry {
-  period: string
-  duration: string
-  company: string
-  location?: string
-  logo?: string
-  note?: string
-  role: string
-  summary: string
-  highlights: string[]
 }
 
 export interface EducationEntry {
@@ -29,24 +19,11 @@ export interface EducationEntry {
   hrefLabel?: string
 }
 
-export interface Project {
-  name: string
-  description: string
-  href?: string
-  demoHref?: string
-}
-
 export interface CertificateEntry {
   name: string
   issuer: string
   date: string
   href: string
-}
-
-export interface StatItem {
-  value: string
-  unit: string
-  label: string
 }
 
 export interface SkillGroup {
@@ -60,50 +37,58 @@ export interface NavItem {
 }
 
 export interface ContentBundle {
-  meta: { title: string }
+  meta: { title: string; description: string }
   nav: NavItem[]
   profile: {
     name: string
     role: string
     status: string
     experienceYears: string
-    availability: string
     avatarUrl: string
     summary: string
   }
   hero: {
-    statusLabel: string
-    experienceLabel: string
     contactCta: string
     projectsCta: string
   }
-  stats: StatItem[]
+  achievements: { value: string; label: string; jobId: string }[]
   sections: {
-    experience: { eyebrow: string; title: string }
-    projects: { eyebrow: string; title: string }
-    skills: { eyebrow: string; title: string }
-    education: { eyebrow: string; title: string }
-    certificates: { eyebrow: string; title: string }
-    contact: { eyebrow: string; title: string; intro: string }
+    experience: { title: string }
+    projects: { title: string }
+    skills: { title: string }
+    education: { title: string }
+    certificates: { title: string }
+    contact: { title: string; intro: string }
   }
   experience: ExperienceEntry[]
   education: EducationEntry[]
   certificates: CertificateEntry[]
-  certificatesLabels: { issued: string; view: string }
+  certificatesLabels: { view: string }
   skillGroups: SkillGroup[]
-  projects: Project[]
   contacts: ContactLink[]
-  projectLabels: { repo: string; demo: string }
+  projectLabels: { repo: string; demo: string; filters: string; research: string; launchingSoon: string; backendOffline: string }
+  actions: { cv: string; cvPending: string; details: string; close: string; stack: string; copy: string; copied: string; copyFailed: string; navigation: string; backToTop: string; workStages: string }
   themeLabels: { toLight: string; toDark: string }
   footer: { tagline: string }
 }
 
-const avatarUrl = 'https://avatars.githubusercontent.com/u/107483811?v=4'
+const avatarUrl = `${import.meta.env.BASE_URL}avatar.jpg`
+
+export const cvFilename = 'aleksandr-ipanov-cv.pdf'
+
+const skillItems = [
+  ['React', 'TypeScript', 'JavaScript', 'Vue.js', 'Redux Toolkit', 'MUI', 'React Hook Form', 'React Router', 'HTML5', 'CSS3'],
+  ['Python', 'Flask', 'FastAPI', 'Node.js', 'Express.js', 'SQL', 'SQLite'],
+  ['Git', 'GitLab', 'GitHub', 'Docker', 'Docker Compose', 'Nginx', 'Vite', 'Webpack', 'CI/CD', 'Linux', 'Figma'],
+  ['React Testing Library', 'A/B Testing'],
+  ['OpenAI Codex', 'Claude Code'],
+]
 
 export const content: Record<Lang, ContentBundle> = {
   ru: {
     meta: {
-      title: 'Александр Ипанов',
+      title: 'Александр Ипанов | Frontend и Full Stack',
+      description: 'Портфолио Александра Ипанова, Frontend и Full Stack разработчика. Коммерческий опыт, проекты и контакты.',
     },
     nav: [
       { label: 'Опыт', href: '#experience' },
@@ -115,80 +100,32 @@ export const content: Record<Lang, ContentBundle> = {
     ],
     profile: {
       name: 'Александр Ипанов',
-      role: 'Web-разработчик',
+      role: 'Frontend и Full Stack разработчик',
       status: 'Магистрант ИТМО · Web-разработка',
       experienceYears: '3+ года коммерческого опыта',
-      availability: 'Открыт к предложениям',
       avatarUrl,
       summary:
-        'Web-разработчик с 3+ годами коммерческого опыта: специализируюсь на frontend (React, TypeScript, Vue), начинал с backend на Python и FastAPI. Довожу фичи до конца — от макетов в Figma до продакшн-интерфейса и интеграции с API для данных в реальном времени. Учусь в магистратуре ИТМО и всегда рад задачам на стыке frontend и backend.',
+        'Разрабатываю веб-интерфейсы для оборудования и внутренних бизнес-сервисов. В Emitech отвечаю за развитие приложения управления 3D-сканером стоп. В свободное время создаю браузерные игры, экспериментирую с веб-технологиями и исследую производительность PWA в рамках магистратуры ИТМО.',
     },
     hero: {
-      statusLabel: 'СТАТУС',
-      experienceLabel: 'ОПЫТ',
       contactCta: 'Связаться',
       projectsCta: 'Смотреть проекты',
     },
-    stats: [
-      { value: '3+', unit: 'года', label: 'коммерческого опыта' },
-      { value: '40', unit: '%', label: 'ускорение разработки новых экранов за счёт переиспользуемых компонентов' },
-      { value: '10+', unit: 'устройств', label: 'стабильная работа приложения для управления оборудованием' },
-      { value: '16', unit: '%', label: 'повышения продаж после внедрения ML рекомендаций' },
+    achievements: [
+      { jobId: 'emitech', value: '−40%', label: 'времени на разработку новых экранов' },
+      { jobId: 'emitech', value: '10+', label: 'подключённых устройств' },
+      { jobId: 'fnd', value: '156', label: 'активных пользователей охватила система рекомендаций' },
+      { jobId: 'fnd', value: '+16%', label: 'к продажам после внедрения рекомендаций' },
     ],
     sections: {
-      experience: { eyebrow: '// компетенция', title: 'Опыт работы' },
-      projects: { eyebrow: '// репозитории', title: 'Проекты' },
-      skills: { eyebrow: '// стек', title: 'Навыки' },
-      education: { eyebrow: '// образование', title: 'Образование и квалификация' },
-      certificates: { eyebrow: '// сертификаты', title: 'Лицензии и сертификаты' },
-      contact: { eyebrow: '// на связи', title: 'Контакты', intro: 'Открыт к предложениям' },
+      experience: { title: 'Опыт работы' },
+      projects: { title: 'Проекты' },
+      skills: { title: 'Навыки' },
+      education: { title: 'Образование и квалификация' },
+      certificates: { title: 'Лицензии и сертификаты' },
+      contact: { title: 'Контакты', intro: 'Открыт к предложениям' },
     },
-    experience: [
-      {
-        period: 'Август 2024 — настоящее время',
-        duration: '2+ года',
-        company: 'ООО «Эмитех»',
-        logo: 'logos/emitech.png',
-        location: 'Удалённо',
-        role: 'Web Software Engineer',
-        summary:
-          'Вырос внутри компании от поддержки Vue.js-фронтенда до руководства полной переписью приложения на React: брал всё более сложные задачи и всё больше ответственности. Работаю в команде примерно из 10 человек.',
-        highlights: [
-          'Веб-приложение для управления сканером стопы, помогающим подбирать обувь (Vue.js): интерактивный интерфейс без перезагрузок страницы, интеграция с backend API для управления оборудованием в реальном времени',
-          'Перенёс приложение на React по макетам из Figma и собрал библиотеку переиспользуемых UI-компонентов на MUI — время разработки новых экранов сократилось на 40%',
-          'Подключил фронтенд к API для обновления данных в реальном времени — стабильная работа на 10+ подключённых устройствах',
-        ],
-      },
-      {
-        period: 'Ноябрь 2023 — Август 2024',
-        duration: '10 месяцев',
-        company: 'Aventra',
-        note: 'контрактная разработка',
-        role: 'Web-разработчик',
-        summary:
-          'Разработал внутреннюю админ-панель для управления клиентами, заказами и обращениями в поддержку: адаптивный интерфейс на HTML и Jinja поверх FastAPI-бэкенда.',
-        highlights: [
-          'Спроектировал и реализовал 5 новых страниц панели',
-          'Расширил backend: дописал недостающие API-маршруты, необходимые для работы панели',
-          'Инструментом пользуются 80% команды — он упростил ежедневные процессы и сократил ручную работу с клиентами и заказами',
-        ],
-      },
-      {
-        period: 'Июнь 2023 — Ноябрь 2023',
-        duration: '6 месяцев',
-        company: 'FND',
-        logo: 'logos/fnd.png',
-        location: 'Санкт-Петербург',
-        role: 'Python-разработчик',
-        summary:
-          'Разработал backend интернет-магазина на Python и FastAPI: REST API для пользовательских и административных функций, база данных и система ML-рекомендаций.',
-        highlights: [
-          'Спроектировал базу данных на SQLite с полным CRUD для товаров, заказов и пользователей',
-          'Внедрил ML-систему рекомендаций, формирующую персональные подборки товаров на основе поведения пользователей',
-          '156 активных пользователей и рост продаж на 16% после запуска рекомендаций',
-        ],
-      },
-    ],
+    experience: experience.ru,
     education: [
       {
         year: '2027 (в процессе)',
@@ -198,7 +135,7 @@ export const content: Record<Lang, ContentBundle> = {
         logoAlt: 'Логотип Университета ИТМО',
         faculty: 'Факультет программной инженерии и компьютерной техники, Веб-разработка',
         href: 'https://se.ifmo.ru/~s507218/',
-        hrefLabel: 'Учебные проекты →',
+        hrefLabel: 'Учебные проекты',
       },
       {
         year: '2025',
@@ -207,12 +144,6 @@ export const content: Record<Lang, ContentBundle> = {
         logo: 'logos/sutd-logo.png',
         logoAlt: 'Логотип СПбГУПТД',
         faculty: 'Институт информационных технологий и автоматизации, Прикладная информатика',
-      },
-      {
-        year: '2023',
-        degree: 'Профессиональная переподготовка',
-        school: 'СПбГУПТД',
-        faculty: 'Администратор информационных систем',
       },
     ],
     certificates: [
@@ -248,43 +179,11 @@ export const content: Record<Lang, ContentBundle> = {
       },
     ],
     skillGroups: [
-      { title: 'Языки и фреймворки', items: ['JavaScript', 'TypeScript', 'React', 'Redux Toolkit', 'Vue', 'React Testing Library'] },
-      { title: 'UI и вёрстка', items: ['HTML5', 'CSS3', 'MUI', 'Bootstrap', 'Jinja', 'Figma', 'Адаптивная вёрстка'] },
-      { title: 'Backend и данные', items: ['Python', 'FastAPI', 'Node.js', 'Express', 'SQLite', 'REST API'] },
-      { title: 'Инструменты', items: ['Git', 'GitLab', 'GitHub', 'GitHub Actions', 'CI/CD', 'npm', 'Vite', 'Docker', 'Codex', 'Claude Code'] },
-    ],
-    projects: [
-      {
-        name: 'PWA Performance & UX Research',
-        description: 'Магистерская диссертация: исследование производительности и UX прогрессивных веб-приложений (PWA) в условиях ограниченной сети. Backend на Node.js/Express и React-фронтенд, созданные для исследования.',
-      },
-      {
-        name: 'ITMO Portfolio',
-        description: 'Лендинг с учебными проектами магистратуры',
-        demoHref: 'https://se.ifmo.ru/~s507218/',
-      },
-      {
-        name: 'quizmaster',
-        description: 'Pet-проект платформы для веб-аналитики.',
-        href: 'https://github.com/Alexto-IP/quizmaster',
-        demoHref: 'https://alexto-ip.github.io/quizmaster',
-      },
-      {
-        name: 'Moon courier crisis',
-        description: 'Web-игра симулятор доставки на луне',
-        href: 'https://github.com/Alexto-IP/Moon-Courier-Crisis',
-        demoHref: 'https://alexto-ip.github.io/Moon-Courier-Crisis/',
-      },
-      {
-        name: 'REST-api-with-rec',
-        description: 'REST API с системой рекомендаций для пользователей на SQLite.',
-        href: 'https://github.com/Alexto-IP/REST-api-with-rec',
-      },
-      {
-        name: 'tgbot_shop_py',
-        description: 'Telegram-бот для магазина одежды на python-telebot и SQLite.',
-        href: 'https://github.com/Alexto-IP/tgbot_shop_py',
-      },
+      { title: 'Frontend', items: skillItems[0] },
+      { title: 'Backend и базы данных', items: skillItems[1] },
+      { title: 'Инструменты и инфраструктура', items: skillItems[2] },
+      { title: 'Тестирование и аналитика', items: [...skillItems[3], 'Яндекс.Метрика'] },
+      { title: 'Разработка с ИИ', items: skillItems[4] },
     ],
     contacts: [
       { label: 'Email', value: 'alex.ipanov@icloud.com', href: 'mailto:alex.ipanov@icloud.com' },
@@ -292,14 +191,28 @@ export const content: Record<Lang, ContentBundle> = {
       { label: 'LinkedIn', value: 'linkedin.com/in/aleksandr-ipanov', href: 'https://www.linkedin.com/in/aleksandr-ipanov' },
       { label: 'GitHub', value: 'github.com/Alexto-IP', href: 'https://github.com/Alexto-IP' },
     ],
-    projectLabels: { repo: 'Репозиторий', demo: 'Live-демо' },
-    certificatesLabels: { issued: 'Выдан', view: 'Посмотреть сертификат' },
+    projectLabels: { repo: 'GitHub', demo: 'Демо', filters: 'Категории проектов', research: 'Исследование', launchingSoon: 'Готовится к запуску', backendOffline: 'Бэкенд отключён' },
+    actions: {
+      cv: 'Скачать CV',
+      cvPending: 'PDF появится позже',
+      details: 'Подробнее',
+      workStages: 'Этапы работы',
+      close: 'Закрыть',
+      stack: 'Технологии',
+      copy: 'Скопировать email',
+      copied: 'Email скопирован',
+      copyFailed: 'Не удалось скопировать email',
+      navigation: 'Основная навигация',
+      backToTop: 'Наверх',
+    },
+    certificatesLabels: { view: 'Посмотреть сертификат' },
     themeLabels: { toLight: 'Включить светлую тему', toDark: 'Включить тёмную тему' },
     footer: { tagline: 'сделано на React + TypeScript + Tailwind' },
   },
   en: {
     meta: {
-      title: 'Aleksandr Ipanov',
+      title: 'Aleksandr Ipanov | Frontend & Full Stack Developer',
+      description: 'Aleksandr Ipanov’s portfolio. Commercial experience, selected projects and contact information.',
     },
     nav: [
       { label: 'Experience', href: '#experience' },
@@ -311,80 +224,32 @@ export const content: Record<Lang, ContentBundle> = {
     ],
     profile: {
       name: 'Aleksandr Ipanov',
-      role: 'Web Developer',
+      role: 'Frontend & Full Stack Developer',
       status: "ITMO University — Master's student · Web Development",
       experienceYears: '3+ years of commercial experience',
-      availability: 'Open to offers',
       avatarUrl,
       summary:
-        'Web software engineer with 3+ years of commercial experience, specializing in frontend (React, TypeScript, Vue) after starting on the Python/FastAPI backend. I build complete features end to end — from turning Figma designs into production UI to integrating with backend APIs for real-time data. Pursuing a Master\'s at ITMO University and always on the lookout for interesting work at the intersection of frontend and backend.',
+        'I build web interfaces for equipment and internal business tools. At Emitech, I’m responsible for developing the application that controls a 3D foot scanner. In my spare time, I make browser games, experiment with web technologies, and research PWA performance as part of my master’s degree at ITMO University.',
     },
     hero: {
-      statusLabel: 'STATUS',
-      experienceLabel: 'EXPERIENCE',
       contactCta: 'Get in touch',
       projectsCta: 'View projects',
     },
-    stats: [
-      { value: '3+', unit: 'yrs', label: 'of commercial experience' },
-      { value: '40', unit: '%', label: 'faster screen development thanks to reusable components' },
-      { value: '10+', unit: 'devices', label: 'stable equipment-management app performance' },
-      { value: '16', unit: '%', label: 'sales increase after shipping ML recommendations' },
+    achievements: [
+      { jobId: 'emitech', value: '−40%', label: 'development time for new screens' },
+      { jobId: 'emitech', value: '10+', label: 'connected devices supported' },
+      { jobId: 'fnd', value: '156', label: 'active users reached by the recommendation system' },
+      { jobId: 'fnd', value: '+16%', label: 'sales after launching recommendations' },
     ],
     sections: {
-      experience: { eyebrow: '// track record', title: 'Work Experience' },
-      projects: { eyebrow: '// repositories', title: 'Projects' },
-      skills: { eyebrow: '// stack', title: 'Skills' },
-      education: { eyebrow: '// education', title: 'Education & Qualifications' },
-      certificates: { eyebrow: '// certifications', title: 'Licenses & Certifications' },
-      contact: { eyebrow: '// get in touch', title: 'Contact', intro: 'Open to offers' },
+      experience: { title: 'Work Experience' },
+      projects: { title: 'Projects' },
+      skills: { title: 'Skills' },
+      education: { title: 'Education & Qualifications' },
+      certificates: { title: 'Licenses & Certifications' },
+      contact: { title: 'Contact', intro: 'Open to offers' },
     },
-    experience: [
-      {
-        period: 'August 2024 — Present',
-        duration: '2+ years',
-        company: 'Emitech LLC',
-        logo: 'logos/emitech.png',
-        location: 'Remote',
-        role: 'Web Software Engineer',
-        summary:
-          'Grew within the company from supporting a Vue.js frontend to leading its full rebuild in React, taking on increasingly complex tasks and greater ownership over time. Working in a team of about 10 people.',
-        highlights: [
-          'Web app for a scanner that measures feet and helps select shoes (Vue.js): interactive UI without page reloads, backend API integration for real-time equipment control',
-          'Rebuilt the app in React from Figma designs and assembled a reusable UI component library on MUI — cut new-screen development time by 40%',
-          'Integrated the frontend with APIs for real-time data updates — stable performance across 10+ connected devices',
-        ],
-      },
-      {
-        period: 'November 2023 — August 2024',
-        duration: '10 months',
-        company: 'Aventra',
-        note: 'contract development',
-        role: 'Web Developer',
-        summary:
-          'Developed a responsive internal admin panel for managing clients, orders, and support requests, built with HTML and Jinja templates on a FastAPI backend.',
-        highlights: [
-          'Designed and implemented 5 new pages of the panel',
-          'Extended the backend by building out the missing API routes the panel relied on',
-          'Adopted by 80% of the team, streamlining day-to-day workflows and reducing manual effort in client and order management',
-        ],
-      },
-      {
-        period: 'June 2023 — November 2023',
-        duration: '6 months',
-        company: 'FND',
-        logo: 'logos/fnd.png',
-        location: 'Saint Petersburg',
-        role: 'Python Developer',
-        summary:
-          'Built the backend of an online store with Python and FastAPI: REST API for customer and admin features, a database, and an ML recommendation system.',
-        highlights: [
-          'Designed an SQLite database with full CRUD for products, orders, and users',
-          'Integrated an ML recommendation system generating personalized product suggestions from user behavior',
-          '156 active users and a 16% sales increase after launching the recommendations',
-        ],
-      },
-    ],
+    experience: experience.en,
     education: [
       {
         year: '2027 (in progress)',
@@ -394,7 +259,7 @@ export const content: Record<Lang, ContentBundle> = {
         logoAlt: 'ITMO University logo',
         faculty: 'Faculty of Software Engineering and Computer Systems, Web Development',
         href: 'https://se.ifmo.ru/~s507218/',
-        hrefLabel: 'Coursework projects →',
+        hrefLabel: 'Coursework projects',
       },
       {
         year: '2025',
@@ -403,12 +268,6 @@ export const content: Record<Lang, ContentBundle> = {
         logo: 'logos/sutd-logo.png',
         logoAlt: 'SPbSUITD logo',
         faculty: 'Institute of Information Technologies and Automation, Applied Informatics',
-      },
-      {
-        year: '2023',
-        degree: 'Professional retraining diploma',
-        school: 'SPbSUITD',
-        faculty: 'Information Systems Administrator',
       },
     ],
     certificates: [
@@ -444,43 +303,11 @@ export const content: Record<Lang, ContentBundle> = {
       },
     ],
     skillGroups: [
-      { title: 'Languages & Frameworks', items: ['JavaScript', 'TypeScript', 'React', 'Redux Toolkit', 'Vue', 'React Testing Library'] },
-      { title: 'UI & Markup', items: ['HTML5', 'CSS3', 'MUI', 'Bootstrap', 'Jinja', 'Figma', 'Responsive Design'] },
-      { title: 'Backend & Data', items: ['Python', 'FastAPI', 'Node.js', 'Express', 'SQLite', 'REST API'] },
-      { title: 'Tools', items: ['Git', 'GitLab', 'GitHub', 'GitHub Actions', 'CI/CD', 'npm', 'Vite', 'Docker', 'Codex', 'Claude Code'] },
-    ],
-    projects: [
-      {
-        name: 'PWA Performance & UX Research',
-        description: "Master's thesis: research into the performance and UX of Progressive Web Apps (PWA) under constrained network conditions, with a Node.js/Express backend and a React frontend built for the study.",
-      },
-      {
-        name: 'ITMO Portfolio',
-        description: "Landing page with master's-program coursework projects",
-        demoHref: 'https://se.ifmo.ru/~s507218/',
-      },
-      {
-        name: 'quizmaster',
-        description: 'Pet project — a web analytics quiz platform.',
-        href: 'https://github.com/Alexto-IP/quizmaster',
-        demoHref: 'https://alexto-ip.github.io/quizmaster',
-      },
-      {
-        name: 'Moon courier crisis',
-        description: 'Web-game simulator of Moon delivery',
-        href: 'https://github.com/Alexto-IP/Moon-Courier-Crisis',
-        demoHref: 'https://alexto-ip.github.io/Moon-Courier-Crisis/',
-      },
-      {
-        name: 'REST-api-with-rec',
-        description: 'REST API with a user recommendation system on SQLite.',
-        href: 'https://github.com/Alexto-IP/REST-api-with-rec',
-      },
-      {
-        name: 'tgbot_shop_py',
-        description: 'Telegram bot for a clothing store built with python-telebot and SQLite.',
-        href: 'https://github.com/Alexto-IP/tgbot_shop_py',
-      },
+      { title: 'Frontend', items: skillItems[0] },
+      { title: 'Backend & Databases', items: skillItems[1] },
+      { title: 'Tools & Infrastructure', items: skillItems[2] },
+      { title: 'Testing & Analytics', items: skillItems[3] },
+      { title: 'AI-assisted Development', items: skillItems[4] },
     ],
     contacts: [
       { label: 'Email', value: 'alex.ipanov@icloud.com', href: 'mailto:alex.ipanov@icloud.com' },
@@ -488,8 +315,21 @@ export const content: Record<Lang, ContentBundle> = {
       { label: 'LinkedIn', value: 'linkedin.com/in/aleksandr-ipanov', href: 'https://www.linkedin.com/in/aleksandr-ipanov' },
       { label: 'GitHub', value: 'github.com/Alexto-IP', href: 'https://github.com/Alexto-IP' },
     ],
-    projectLabels: { repo: 'Repository', demo: 'Live demo' },
-    certificatesLabels: { issued: 'Issued', view: 'View certificate' },
+    projectLabels: { repo: 'GitHub', demo: 'Live demo', filters: 'Project categories', research: 'Research', launchingSoon: 'Launching soon', backendOffline: 'Backend offline' },
+    actions: {
+      cv: 'Download CV',
+      cvPending: 'PDF coming soon',
+      details: 'View details',
+      workStages: 'Project stages',
+      close: 'Close',
+      stack: 'Technologies',
+      copy: 'Copy email',
+      copied: 'Email copied',
+      copyFailed: 'Could not copy email',
+      navigation: 'Main navigation',
+      backToTop: 'Back to top',
+    },
+    certificatesLabels: { view: 'View certificate' },
     themeLabels: { toLight: 'Switch to light theme', toDark: 'Switch to dark theme' },
     footer: { tagline: 'built with React + TypeScript + Tailwind' },
   },

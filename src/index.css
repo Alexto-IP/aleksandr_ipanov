@@ -2,39 +2,36 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Цвета — каналы RGB, чтобы работали модификаторы прозрачности (bg-accent/10).
-   Фирменный акцент #490000 = 73 0 0. */
 :root {
   --bg: 252 251 250;
   --panel: 245 243 241;
   --line: 229 225 222;
   --ink: 24 20 20;
   --muted: 108 101 101;
-  --accent: 73 0 0;
-  --accent-solid: 73 0 0;
+  --accent: 163 39 49;
+  --accent-solid: 159 32 43;
   --on-solid: 255 255 255;
 }
 
-/* #490000 на тёмном фоне почти не читается как текст, поэтому в тёмной теме
-   текстовый акцент — осветлённый оттенок, а заливки остаются #490000 */
 :root.dark {
-  --bg: 12 10 10;
-  --panel: 22 18 18;
-  --line: 46 39 39;
-  --ink: 240 236 236;
-  --muted: 163 154 154;
-  --accent: 224 142 142;
-  --accent-solid: 73 0 0;
-  --on-solid: 255 238 238;
+  --bg: 18 18 20;
+  --panel: 28 28 32;
+  --line: 48 48 54;
+  --ink: 244 244 245;
+  --muted: 161 161 170;
+  --accent: 255 133 138;
+  --accent-solid: 229 72 77;
+  --on-solid: 22 13 14;
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-height, 6rem) + 0.75rem);
+  scrollbar-gutter: stable;
 }
 
 body {
   @apply bg-bg font-sans text-ink antialiased;
-  transition: background-color 0.25s, color 0.25s;
 }
 
 ::selection {
@@ -46,6 +43,217 @@ body {
   outline-offset: 3px;
 }
 
+.section-shell {
+  @apply mx-auto max-w-6xl px-5 py-12 sm:px-8 lg:py-16;
+}
+
+.surface-card {
+  @apply rounded-xl border border-line bg-panel transition-colors duration-200 hover:border-accent/50 focus-within:border-accent/60;
+}
+
+.button {
+  @apply inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-line bg-bg px-3 py-1.5 text-sm font-medium text-ink transition-colors duration-200;
+}
+
+.button:not([aria-disabled]):hover {
+  @apply border-accent text-accent;
+}
+
+.button-primary,
+.button-primary:not([aria-disabled]):hover,
+.filter-button[aria-pressed='true'],
+.filter-button[aria-pressed='true']:not([aria-disabled]):hover {
+  @apply border-solid bg-solid text-onsolid;
+}
+
+.button[role='tab'][aria-selected='true'] {
+  @apply border-accent bg-solid/10 text-accent;
+}
+
+.button[aria-disabled] {
+  cursor: default;
+}
+
+.tech-tag {
+  @apply rounded-md border border-line bg-bg px-2 py-1 text-xs leading-tight text-muted;
+}
+
+.text-link {
+  @apply rounded underline-offset-4 transition-colors hover:text-accent hover:underline;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-brand:focus-visible .site-monogram {
+    animation: monogram-glow 420ms ease-out;
+  }
+
+  @media (hover: hover) {
+    .site-brand:hover .site-monogram {
+      animation: monogram-glow 420ms ease-out;
+    }
+  }
+
+  @keyframes monogram-glow {
+    45% { filter: drop-shadow(0 0 6px rgb(var(--accent-solid) / 0.9)); }
+  }
+}
+
+.nav-link {
+  @apply relative shrink-0 rounded px-1 py-2 transition-colors hover:text-ink;
+}
+
+.nav-link:focus-visible {
+  outline-offset: -2px;
+}
+
+.nav-link[aria-current] {
+  @apply text-accent;
+}
+
+.nav-link[aria-current]::after {
+  @apply absolute inset-x-1 bottom-1 h-px bg-accent content-[''];
+}
+
+.project-grid {
+  @apply grid items-stretch gap-4 md:grid-cols-2 lg:grid-cols-3;
+}
+
+html[data-view-transition='projects'] .project-card {
+  view-transition-name: var(--project-transition-name);
+}
+
+html[data-view-transition='projects']::view-transition-group(*) {
+  animation-duration: 220ms;
+}
+
+html[data-view-transition='projects']::view-transition-old(root) {
+  display: none;
+}
+
+html[data-view-transition]::view-transition-group(root),
+html[data-view-transition='projects']::view-transition-new(root),
+html[data-view-transition='theme']::view-transition-old(root) {
+  animation: none;
+}
+
+html[data-view-transition='theme']::view-transition-old(root),
+html[data-view-transition='theme']::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+
+html[data-view-transition='theme']::view-transition-new(root) {
+  animation: theme-reveal 400ms ease-out both;
+}
+
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--theme-origin)); }
+  to { clip-path: circle(var(--theme-radius) at var(--theme-origin)); }
+}
+
+.switching-theme * {
+  transition-duration: 0s !important;
+}
+
+.project-preview {
+  @apply aspect-[16/9] overflow-hidden rounded-t-[11px] border-b border-line bg-bg;
+}
+
+.project-preview > img {
+  @apply h-full w-full transition-transform duration-200;
+}
+
+.project-card:hover > .project-preview > img {
+  transform: scale(1.025);
+}
+
+.project-featured {
+  @apply grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)];
+}
+
+.project-featured .project-preview {
+  @apply lg:aspect-auto lg:min-h-64 lg:rounded-tr-none lg:rounded-bl-[11px] lg:border-b-0 lg:border-r;
+}
+
+.experience-timeline {
+  @apply relative;
+}
+
+.experience-timeline::before {
+  @apply absolute bottom-0 left-1 top-5 border-l border-dashed border-accent/40 content-[''];
+}
+
+.experience-timeline-fill {
+  display: none;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .experience-timeline-fill {
+      @apply absolute bottom-0 left-1 top-5 block w-px origin-top bg-accent/70;
+      animation: timeline-fill linear both;
+      animation-timeline: view(block);
+      animation-range: entry 15% exit 30%;
+    }
+
+    @keyframes timeline-fill {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
+  }
+}
+
+.experience-event {
+  @apply relative;
+}
+
+.experience-event::before {
+  @apply absolute -left-[22px] top-5 h-[13px] w-[13px] rotate-45 border-2 border-accent bg-bg content-[''] sm:-left-[34px];
+}
+
+@screen lg {
+  .project-featured .project-preview { position: relative; }
+  .project-featured .project-preview > img { position: absolute; inset: 0; }
+}
+
+html:has(.details-dialog[open]) {
+  overflow: hidden;
+}
+
+.details-dialog {
+  @apply m-auto max-w-2xl overscroll-contain rounded-xl border border-line bg-panel text-ink shadow-xl;
+  width: calc(100% - 2rem);
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 200ms ease, transform 200ms ease, display 200ms allow-discrete, overlay 200ms allow-discrete;
+}
+
+.details-dialog[open] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.details-dialog::backdrop {
+  background-color: transparent;
+  transition: background-color 200ms ease, display 200ms allow-discrete, overlay 200ms allow-discrete;
+}
+
+.details-dialog[open]::backdrop {
+  background-color: rgb(0 0 0 / 0.58);
+}
+
+@starting-style {
+  .details-dialog[open] {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .details-dialog[open]::backdrop {
+    background-color: transparent;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
@@ -55,15 +263,7 @@ body {
   }
 }
 
-.reveal {
-  opacity: 0;
-  transform: translateY(12px);
-  animation: reveal 0.55s ease-out forwards;
-}
-
-@keyframes reveal {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+/* текущее место работы: первое в списке */
+.experience-event:first-child::before {
+  @apply bg-accent;
 }

@@ -1,6 +1,5 @@
 import Header from './components/Header'
 import Hero from './components/Hero'
-import Stats from './components/Stats'
 import Experience from './components/Experience'
 import Projects from './components/Projects'
 import Skills from './components/Skills'
@@ -9,8 +8,10 @@ import Certificates from './components/Certificates'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 import { useEffect, useState } from 'react'
+import { useLanguage } from './i18n/LanguageContext'
 
 function BackToTop() {
+  const { t } = useLanguage()
   const [isVisible, setIsVisible] = useState(false)
 
   useEffect(() => {
@@ -26,12 +27,15 @@ function BackToTop() {
   return (
     <button
       type="button"
-      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      aria-label="Back to top"
-      title="Back to top"
+      onClick={() => {
+        document.querySelector<HTMLElement>('header a[href="#top"]')?.focus({ preventScroll: true })
+        window.scrollTo({ top: 0 })
+      }}
+      aria-label={t.actions.backToTop}
+      title={t.actions.backToTop}
       className="fixed bottom-6 right-6 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-line bg-panel/95 text-ink shadow-lg backdrop-blur transition-colors hover:border-accent hover:text-accent"
     >
-      <img src={`${import.meta.env.BASE_URL}chevron-up.svg`} alt="up" aria-hidden="true" className="h-5 w-5" />
+      <span aria-hidden="true" className="h-2.5 w-2.5 translate-y-0.5 rotate-45 border-l-2 border-t-2 border-current" />
     </button>
   )
 }
@@ -42,7 +46,6 @@ export default function App() {
       <Header />
       <main>
         <Hero />
-        <Stats />
         <Experience />
         <Projects />
         <Skills />

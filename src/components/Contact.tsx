@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { useLanguage } from '../i18n/LanguageContext'
 import SectionHeading from './SectionHeading'
 
@@ -11,19 +12,54 @@ function ContactIcon({ label }: { label: string }) {
 
 export default function Contact() {
   const { t } = useLanguage()
+  const [feedback, setFeedback] = useState<{ copied: boolean }>()
+
+  useEffect(() => {
+    if (!feedback) return
+    const timeout = window.setTimeout(() => setFeedback(undefined), 2500)
+    return () => window.clearTimeout(timeout)
+  }, [feedback])
+
+  async function copyEmail(email: string) {
+    try {
+      await navigator.clipboard.writeText(email)
+      setFeedback({ copied: true })
+    } catch {
+      setFeedback({ copied: false })
+    }
+  }
+
   return (
-    <section id="contact" className="mx-auto max-w-5xl px-6 py-24">
-      <SectionHeading eyebrow={t.sections.contact.eyebrow} title={t.sections.contact.title} />
-      <p className="reveal mt-5 max-w-xl text-muted">{t.sections.contact.intro}</p>
-      <div className="mt-10 grid gap-4 sm:grid-cols-2">
-        {t.contacts.map((c, i) => (
-          <a key={c.label} href={c.href} target={c.href.startsWith('mailto:') ? undefined : '_blank'} rel="noreferrer" className="reveal group flex items-center gap-4 rounded-2xl border border-line px-6 py-5 transition-colors hover:border-accent/60" style={{ animationDelay: `${i * 70}ms` }}>
-            <span className="text-muted transition-colors group-hover:text-accent"><ContactIcon label={c.label} /></span>
-            <div className="min-w-0 flex-1"><p className="text-xs uppercase tracking-wider text-muted">{c.label}</p><p className="mt-1 truncate text-sm text-ink">{c.value}</p></div>
-            <span className="text-muted transition-colors group-hover:text-accent">↗</span>
-          </a>
-        ))}
+    <section id="contact" className="section-shell">
+      <SectionHeading section="contact" title={t.sections.contact.title} />
+      <p className="mt-5 max-w-xl text-muted">{t.sections.contact.intro}</p>
+      <div className="mt-8 grid gap-3 sm:grid-cols-2">
+        {t.contacts.map((contact) => {
+          const isEmail = contact.href.startsWith('mailto:')
+          return (
+            <div key={contact.label} className="surface-card flex items-center gap-2 p-4 sm:p-5">
+              <a href={contact.href} target={isEmail ? undefined : '_blank'} rel="noreferrer" className="group flex min-w-0 flex-1 items-center gap-2 rounded sm:gap-3">
+                <span className="shrink-0 text-muted transition-colors group-hover:text-accent"><ContactIcon label={contact.label} /></span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs tracking-wide text-muted">{contact.label}</p>
+                  <p className="mt-1 break-words text-sm text-ink">{contact.value}</p>
+                </div>
+              </a>
+              {isEmail && (
+                <button type="button" className="button" aria-label={t.actions.copy} title={t.actions.copy} onClick={() => copyEmail(contact.value)}>
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                    <rect x="8" y="8" width="12" height="12" rx="2" />
+                    <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+                  </svg>
+                </button>
+              )}
+            </div>
+          )
+        })}
       </div>
+      <p role="status" className="mt-2 min-h-5 text-sm text-muted">
+        {feedback && (feedback.copied ? t.actions.copied : t.actions.copyFailed)}
+      </p>
     </section>
   )
 }

@@ -2,17 +2,17 @@
 
 Personal portfolio and résumé of **Aleksandr Ipanov**, a web software engineer (React, TypeScript, Vue) with 3+ years of commercial experience.
 
-**Live site:** https://alexto-ip.github.io/aleksandr_ipanov/
+**Live site:** https://aleksandr.is-a.dev/
 
 ## Features
 
 - **Single-page portfolio** with sections for experience, projects, skills, education, and certifications
 - **Light and dark themes** — follows the system preference until you pick one manually; your choice is remembered, and there is no flash of the wrong theme on load
 - **Bilingual (English / Russian)** — language switcher in the header, with automatic detection on first visit
-- **Minimal, modern design** built around a single accent color, `#490000`
+- **Red accent palette** with contrast tuned for both themes
 - **Accessible** — semantic markup, visible focus states, `aria` labels on controls, and `prefers-reduced-motion` support
 - **Responsive** layout from mobile to desktop
-- **Content-driven** — all text lives in one data file, so updating the portfolio doesn't require touching components
+- **Content-driven** — bilingual copy, work experience and projects live in `src/data/`
 
 ## Tech stack
 
@@ -32,7 +32,7 @@ npm install
 npm run dev
 ```
 
-The dev server starts at `http://localhost:5173/aleksandr_ipanov/`.
+The dev server starts at `http://localhost:5173/`.
 
 > **Note:** if `npm install` fails with a peer dependency conflict between `vite` and `@vitejs/plugin-react`, run `npm install --legacy-peer-deps`.
 
@@ -51,12 +51,15 @@ To deploy, run `npm run build` and then `npm run deploy`.
 
 ```
 ├── public/
-│   └── logos/              # Company logos used in the Experience section
+│   ├── logos/              # Company and education logos
+│   └── projects/           # Project previews
 ├── src/
 │   ├── components/         # Header, Hero, Stats, Experience, Projects, Skills,
 │   │                       # Education, Certificates, Contact, Footer
 │   ├── data/
-│   │   └── content.ts      # All bilingual content (RU / EN)
+│   │   ├── content.ts      # Profile, UI copy and section labels
+│   │   ├── experience.ts   # Commercial experience (RU / EN)
+│   │   └── projects.ts     # Descriptions, categories, links and previews
 │   ├── i18n/
 │   │   └── LanguageContext.tsx   # Language detection, storage, and switching
 │   ├── theme/
@@ -69,13 +72,7 @@ To deploy, run `npm run build` and then `npm run deploy`.
 
 ## Customizing the content
 
-All text on the site — name, summary, work experience, projects, skills, education, certifications, contacts, and UI labels — lives in a single file:
-
-```
-src/data/content.ts
-```
-
-It exports a `content` object with two keys, `en` and `ru`. Edit the text there and the components pick up the changes in both languages. You normally don't need to touch anything in `src/components/`.
+Edit profile copy, skills, education, certifications, contacts and interface text in `src/data/content.ts`. Work history lives in `src/data/experience.ts`, and the project catalog lives in `src/data/projects.ts`.
 
 To add a **company logo**, drop an image into `public/logos/` and reference it in the experience entry:
 
@@ -83,18 +80,21 @@ To add a **company logo**, drop an image into `public/logos/` and reference it i
 {
   company: 'Example Inc.',
   logo: 'logos/example.png',
-  note: 'contract development', // optional label shown next to the company
   // ...
 }
 ```
 
 If an entry has no `logo`, a monogram tile with the company's first letter is shown instead.
 
+### CV download
+
+Add the final PDF at `src/assets/cv/aleksandr-ipanov-cv.pdf` and rebuild. The first screen shows an unavailable state until the PDF is included in the build. After publishing, check that the CV link downloads the PDF on desktop and mobile.
+
 ## Theming
 
 Colors are defined as RGB channel variables in `src/index.css` — one set for `:root` (light) and one for `:root.dark` — and mapped to Tailwind utilities in `tailwind.config.js` (`bg-bg`, `text-ink`, `text-muted`, `text-accent`, `bg-solid`, and so on).
 
-The brand accent is `#490000`. It is used as-is in the light theme. On a near-black background it is too dark to work as text, so the dark theme keeps `#490000` for filled elements (buttons, active toggles) and uses a lighter tint of the same hue for text and links. To change the accent, edit `--accent` and `--accent-solid` in both theme blocks.
+The dark theme uses `#E5484D` for filled controls and a lighter red for accent text. To change the palette, edit `--accent`, `--accent-solid` and `--on-solid` in each theme block.
 
 ## Language and theme detection
 

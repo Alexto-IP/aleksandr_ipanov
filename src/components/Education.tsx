@@ -5,13 +5,13 @@ export default function Education() {
   const { t } = useLanguage()
 
   return (
-    <section id="education" className="mx-auto max-w-5xl px-6 py-24">
-      <SectionHeading eyebrow={t.sections.education.eyebrow} title={t.sections.education.title} />
+    <section id="education" className="section-shell">
+      <SectionHeading section="education" title={t.sections.education.title} />
 
-      <div className="mt-12 divide-y divide-line/70">
-        {t.education.map((e, i) => (
-          <div key={i} className="reveal flex flex-col gap-4 py-6 first:pt-0 sm:flex-row sm:items-center sm:justify-between" style={{ animationDelay: `${i * 70}ms` }}>
-            <div className="flex min-w-0 items-center gap-5">
+      <div className="mt-8 divide-y divide-line/70">
+        {t.education.map((e) => (
+          <div key={e.school + e.degree} className="flex flex-col gap-3 py-4 first:pt-0 sm:flex-row sm:items-center sm:justify-between sm:py-5">
+            <div className="flex min-w-0 items-center gap-4">
               {e.logo && (
                 <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-xl border border-line bg-white p-2">
                   <img src={`${import.meta.env.BASE_URL}${e.logo}`} alt={e.logoAlt ?? e.school} loading="lazy" className="max-h-full max-w-full object-contain" />

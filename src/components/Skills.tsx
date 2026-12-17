@@ -6,20 +6,14 @@ export default function Skills() {
 
   return (
     <section id="skills" className="border-y border-line/70 bg-panel/60">
-      <div className="mx-auto max-w-5xl px-6 py-24">
-        <SectionHeading eyebrow={t.sections.skills.eyebrow} title={t.sections.skills.title} />
+      <div className="section-shell">
+        <SectionHeading section="skills" title={t.sections.skills.title} />
 
-        <div className="mt-12 grid gap-10 sm:grid-cols-2">
-          {t.skillGroups.map((group, i) => (
-            <div key={group.title} className="reveal" style={{ animationDelay: `${i * 70}ms` }}>
-              <h3 className="text-xs font-medium uppercase tracking-wider text-muted">{group.title}</h3>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {group.items.map((item) => (
-                  <span key={item} className="rounded-full border border-line bg-bg px-3.5 py-1.5 text-sm text-ink">
-                    {item}
-                  </span>
-                ))}
-              </div>
+        <div className="mt-6 divide-y divide-line border-y border-line">
+          {t.skillGroups.map((group) => (
+            <div key={group.title} className="grid gap-3 py-4 sm:grid-cols-[12rem_minmax(0,1fr)] sm:items-baseline sm:gap-6">
+              <h3 className="text-sm font-semibold">{group.title}</h3>
+              <p className="text-sm leading-relaxed text-muted">{group.items.join(', ')}</p>
             </div>
           ))}
         </div>
