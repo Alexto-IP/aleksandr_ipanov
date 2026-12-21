@@ -54,10 +54,13 @@ body {
 }
 
 .button {
+  --edge: var(--line);
+  appearance: none;
   @apply inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-line bg-bg px-3 py-1.5 text-sm font-medium text-ink transition-colors duration-200;
 }
 
 .button:not([aria-disabled]):hover {
+  --edge: var(--accent);
   @apply border-accent text-accent;
 }
 
@@ -65,10 +68,12 @@ body {
 .button-primary:not([aria-disabled]):hover,
 .filter-button[aria-pressed='true'],
 .filter-button[aria-pressed='true']:not([aria-disabled]):hover {
+  --edge: var(--accent-solid);
   @apply border-solid bg-solid text-onsolid;
 }
 
 .button[role='tab'][aria-selected='true'] {
+  --edge: var(--accent);
   @apply border-accent bg-solid/10 text-accent;
 }
 
@@ -217,18 +222,13 @@ html[data-view-transition='theme']::view-transition-new(root) {
 }
 
 .experience-timeline::before {
-  @apply absolute bottom-0 left-1 top-5 border-l border-dashed border-accent/40 content-[''];
+  @apply absolute bottom-0 left-1 top-5 border-l border-dashed border-accent/25 content-[''];
 }
 
 .experience-timeline-fill {
-  display: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .experience-timeline-fill {
-    @apply absolute bottom-0 left-1 top-5 block w-px origin-top bg-accent/70;
-    transform: scaleY(var(--path-progress, 0));
-  }
+  @apply absolute left-1 top-5 block bg-accent;
+  width: 2px;
+  height: 0;
 }
 
 .experience-event {
@@ -429,6 +429,16 @@ body::before {
 
 .project-featured .project-preview {
   border-radius: 0;
+}
+
+@supports not (corner-shape: bevel) {
+  /* The polygon clips the rectangular border. Paint both diagonal edges. */
+  .button {
+    background-origin: border-box;
+    background-image:
+      linear-gradient(135deg, rgb(var(--edge)) 4.3px, transparent 4.8px),
+      linear-gradient(315deg, rgb(var(--edge)) 4.3px, transparent 4.8px);
+  }
 }
 
 @supports (corner-shape: bevel) {

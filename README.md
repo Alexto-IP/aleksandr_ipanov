@@ -101,8 +101,9 @@ The dark theme uses `#E5484D` for filled controls and a lighter red for accent t
 **Language** is resolved in this order:
 
 1. The language you picked manually (stored in `localStorage`).
-2. The browser language, then the time zone — applied instantly to avoid a flash of the wrong language.
-3. The country inferred from your IP via [ipapi.co](https://ipapi.co/) (no API key) — used only if you haven't chosen a language yourself; if the request fails or times out, the previous guess stays.
-4. English by default.
+2. The first supported language in the browser's preference list.
+3. Russian for a recognized Russian-speaking time zone, otherwise English.
+
+The page keeps this language until you choose another one or reload.
 
 **Theme** follows `prefers-color-scheme` until you toggle it manually; the manual choice is stored in `localStorage`.

@@ -54,48 +54,61 @@ function ProjectMedia({ project }: { project: Project }) {
   const { lang } = useLanguage()
   const labels = detailLabels[lang]
   const video = useRef<HTMLVideoElement>(null)
-  const [paused, setPaused] = useState(true)
   const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [failed, setFailed] = useState(false)
+  const [source, setSource] = useState<'mp4' | 'webm' | 'failed'>('mp4')
+  const [previewPlaying, setPreviewPlaying] = useState(false)
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const update = () => setReduced(media.matches)
+    const update = () => {
+      setPreviewPlaying(false)
+      if (media.matches) video.current?.pause()
+      setReduced(media.matches)
+    }
     media.addEventListener('change', update)
     return () => media.removeEventListener('change', update)
   }, [])
 
   if (!project.image) return null
   const poster = import.meta.env.BASE_URL + project.image
-  if (!project.demoVideo || reduced || failed) {
+  if (!project.demoVideo) {
     return <img src={poster} alt={project.name} className="h-auto w-full" />
   }
 
+  const src = import.meta.env.BASE_URL + project.demoVideo
+  if (source === 'failed') {
+    const preview = project.demoPreview && import.meta.env.BASE_URL + project.demoPreview
+    return (
+      <div className="relative">
+        <img src={previewPlaying && preview ? preview : poster} alt={project.name} className="aspect-video w-full object-contain" />
+        <div className="absolute bottom-2 right-2 flex gap-2">
+          {preview && (
+            <button type="button" className="button" onClick={() => setPreviewPlaying(!previewPlaying)}>
+              {previewPlaying ? labels.stop : labels.play}
+            </button>
+          )}
+          <a href={src} className="button">MP4</a>
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <div className="relative">
-      <video
-        ref={video}
-        className="aspect-video w-full"
-        src={import.meta.env.BASE_URL + project.demoVideo}
-        poster={poster}
-        aria-label={project.name}
-        autoPlay muted loop playsInline preload="none"
-        onPlay={() => setPaused(false)}
-        onPause={() => setPaused(true)}
-        onError={() => setFailed(true)}
-      />
-      <button
-        type="button"
-        className="button absolute bottom-2 right-2"
-        onClick={() => {
-          const player = video.current
-          if (player?.paused) void player.play().catch(() => setFailed(true))
-          else player?.pause()
-        }}
-      >
-        {paused ? labels.play : labels.pause}
-      </button>
-    </div>
+    <video
+      key={source}
+      ref={video}
+      className="block aspect-video w-full"
+      src={source === 'webm' ? import.meta.env.BASE_URL + project.demoWebm : src}
+      poster={poster}
+      aria-label={project.name}
+      autoPlay={!reduced}
+      muted
+      loop={!reduced}
+      playsInline
+      controls
+      preload="metadata"
+      onError={() => setSource(source === 'mp4' && project.demoWebm ? 'webm' : 'failed')}
+    />
   )
 }
 

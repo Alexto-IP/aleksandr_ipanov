@@ -96,15 +96,23 @@ export default function Header() {
           <span>A. Ipanov</span>
         </a>
         <div className="col-start-2 row-start-1 flex items-center gap-2 lg:col-start-3">
-          <div role="group" aria-label="Language / Язык" className="flex items-center rounded-full border border-line p-0.5 text-xs">
+          <div role="group" aria-label="Language / Язык" className="grid shrink-0 grid-cols-2 rounded-full border border-line p-0.5 text-xs">
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none col-start-1 row-start-1 rounded-full bg-solid motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-in-out ${
+                lang === 'en' ? 'translate-x-full' : 'translate-x-0'
+              }`}
+            />
             {(['ru', 'en'] as const).map((code) => (
               <button
                 key={code}
                 type="button"
                 onClick={() => setLang(code)}
                 aria-pressed={lang === code}
-                className={`rounded-full px-3 py-1 font-medium uppercase transition-colors ${
-                  lang === code ? 'bg-solid text-onsolid' : 'text-muted hover:text-ink'
+                className={`relative row-start-1 rounded-full px-3 py-1 font-medium uppercase motion-safe:transition-colors motion-safe:duration-200 ${
+                  code === 'ru' ? 'col-start-1' : 'col-start-2'
+                } ${
+                  lang === code ? 'text-onsolid' : 'text-muted hover:text-ink'
                 }`}
               >
                 {code}

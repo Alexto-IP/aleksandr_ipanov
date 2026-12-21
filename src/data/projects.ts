@@ -16,8 +16,8 @@ export function moreProjects(lang: Lang, count: number) {
 }
 
 export const detailLabels = {
-  ru: { less: 'Свернуть', play: 'Воспроизвести', pause: 'Пауза', about: 'О проекте', approach: 'Инженерный подход', status: 'Статус проекта' },
-  en: { less: 'Show less', play: 'Play', pause: 'Pause', about: 'About the project', approach: 'Engineering approach', status: 'Project status' },
+  ru: { less: 'Свернуть', play: 'Воспроизвести', stop: 'Остановить', about: 'О проекте', approach: 'Инженерный подход', status: 'Статус проекта' },
+  en: { less: 'Show less', play: 'Play', stop: 'Stop', about: 'About the project', approach: 'Engineering approach', status: 'Project status' },
 }
 
 interface ProjectDetails {
@@ -41,6 +41,8 @@ export interface Project {
   technologies: string[]
   image?: string
   demoVideo?: string
+  demoWebm?: string
+  demoPreview?: string
   href?: string
   demoHref?: string
   featured?: boolean
@@ -93,6 +95,8 @@ export const projects: Project[] = [
     technologies: ['React', 'TypeScript', 'Vite'],
     image: 'projects/quizmaster.png',
     demoVideo: 'projects/quizmaster.mp4',
+    demoWebm: 'projects/quizmaster.webm',
+    demoPreview: 'projects/quizmaster-preview.webp',
     href: 'https://github.com/Alexto-IP/quizmaster',
     demoHref: 'https://alexto-ip.github.io/quizmaster/',
     featured: true,

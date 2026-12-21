@@ -12,10 +12,6 @@ const LanguageContext = createContext<LanguageContextValue | null>(null)
 
 const STORAGE_KEY = 'preferred-lang'
 
-// Страны/регионы, где русский — основной или широко распространённый язык общения.
-// Используется как эвристика при автоопределении языка по IP и по таймзоне.
-const RU_SPEAKING_COUNTRIES = new Set(['RU', 'BY', 'KZ', 'KG', 'UZ', 'TJ', 'TM', 'AM', 'AZ', 'MD'])
-
 const RU_TIMEZONES = new Set([
   'Europe/Moscow', 'Europe/Kaliningrad', 'Europe/Samara', 'Europe/Volgograd', 'Europe/Saratov',
   'Europe/Astrakhan', 'Europe/Kirov', 'Europe/Ulyanovsk', 'Asia/Yekaterinburg', 'Asia/Omsk',
@@ -28,12 +24,13 @@ const RU_TIMEZONES = new Set([
   'Europe/Chisinau',
 ])
 
-/** Быстрая синхронная догадка — по языку браузера, затем по таймзоне. Нужна, чтобы
- *  не было "мигания" английского текста до ответа сервиса геолокации. */
 function detectFromBrowser(): Lang {
   if (typeof navigator !== 'undefined') {
     const langs = navigator.languages?.length ? navigator.languages : [navigator.language]
-    if (langs.some((l) => l?.toLowerCase().startsWith('ru'))) return 'ru'
+    for (const locale of langs) {
+      const language = locale?.toLowerCase().split('-')[0]
+      if (language === 'ru' || language === 'en') return language
+    }
   }
   try {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -42,21 +39,6 @@ function detectFromBrowser(): Lang {
     // Intl недоступен — просто идём дальше
   }
   return 'en'
-}
-
-/** Определение языка по региону через IP (без ключа API). При недоступности сети
- *  или тайм-ауте — тихо возвращает null, и остаётся синхронная догадка. */
-async function detectFromIP(signal: AbortSignal): Promise<Lang | null> {
-  try {
-    const res = await fetch('https://ipapi.co/json/', { signal })
-    if (!res.ok) return null
-    const data = await res.json()
-    const code = (data?.country_code as string | undefined)?.toUpperCase()
-    if (!code) return null
-    return RU_SPEAKING_COUNTRIES.has(code) ? 'ru' : 'en'
-  } catch {
-    return null
-  }
 }
 
 function readPreference(): Lang | null {
@@ -69,32 +51,16 @@ function readPreference(): Lang | null {
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [preferred, setPreferred] = useState(readPreference)
-  const [detected, setDetected] = useState<Lang>(detectFromBrowser)
-  const lang = preferred ?? detected
+  const [lang, setLanguage] = useState<Lang>(() => readPreference() ?? detectFromBrowser())
 
   const setLang = useCallback((next: Lang) => {
-    setPreferred(next)
+    setLanguage(next)
     try {
       window.localStorage.setItem(STORAGE_KEY, next)
     } catch {
       // При недоступном хранилище выбор действует до перезагрузки.
     }
   }, [])
-
-  useEffect(() => {
-    if (preferred) return
-    const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), 2500)
-    detectFromIP(controller.signal).then((result) => {
-      clearTimeout(timeout)
-      if (result && !controller.signal.aborted) setDetected(result)
-    })
-    return () => {
-      clearTimeout(timeout)
-      controller.abort()
-    }
-  }, [preferred])
 
   useEffect(() => {
     const { title, description } = content[lang].meta

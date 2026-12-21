@@ -20,30 +20,50 @@ export default function Experience() {
   const { t } = useLanguage()
   const [selection, setSelection] = useState<{ id: string }>()
   const timeline = useRef<HTMLDivElement>(null)
+  const fill = useRef<HTMLSpanElement>(null)
 
   // линия пути и ромбы следуют за прокруткой (без animation-timeline, он не работает в Safari)
   useEffect(() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const viewport = window.visualViewport
     let frame = 0
     const update = () => {
       frame = 0
       const root = timeline.current
-      if (!root || reduceMotion.matches) return
-      const box = root.getBoundingClientRect()
-      const fillHeight = Math.min(Math.max(window.innerHeight * 0.6 - box.top, 0), box.height)
-      root.style.setProperty('--path-progress', String(box.height ? fillHeight / box.height : 0))
+      const line = fill.current
+      if (!root || !line) return
+      const top = line.getBoundingClientRect().top
+      const bottom = root.getBoundingClientRect().bottom
+      const progress = (viewport?.offsetTop ?? 0) + (viewport?.height ?? window.innerHeight) * 0.6
+      let end = top
       root.querySelectorAll('.experience-event').forEach((event) => {
-        event.classList.toggle('is-reached', box.top + fillHeight >= event.getBoundingClientRect().top + 26)
+        const marker = event.getBoundingClientRect().top + 26
+        if (progress >= marker) end = marker
+        event.classList.toggle('is-reached', progress >= marker)
       })
+      // При уменьшении движения заполняем путь по этапам.
+      if (!reduceMotion.matches || progress >= bottom) end = Math.min(progress, bottom)
+      line.style.height = `${Math.max(0, end - top)}px`
     }
     const schedule = () => { frame ||= requestAnimationFrame(update) }
     schedule()
+    reduceMotion.addEventListener('change', schedule)
+    const observer = new ResizeObserver(schedule)
+    if (timeline.current) observer.observe(timeline.current)
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)
+    window.addEventListener('pageshow', schedule)
+    viewport?.addEventListener('resize', schedule)
+    viewport?.addEventListener('scroll', schedule)
     return () => {
       cancelAnimationFrame(frame)
+      observer.disconnect()
+      reduceMotion.removeEventListener('change', schedule)
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
+      window.removeEventListener('pageshow', schedule)
+      viewport?.removeEventListener('resize', schedule)
+      viewport?.removeEventListener('scroll', schedule)
     }
   }, [])
 
@@ -54,7 +74,7 @@ export default function Experience() {
       <SectionHeading section="experience" title={t.sections.experience.title} />
 
       <div ref={timeline} className="experience-timeline mt-8">
-        <span className="experience-timeline-fill" aria-hidden="true" />
+        <span ref={fill} className="experience-timeline-fill" aria-hidden="true" />
         <ol className="space-y-3 pl-5 sm:space-y-4 sm:pl-8" role="list">
           {t.experience.map((job) => {
             const achievements = t.achievements.filter((item) => item.jobId === job.id)
