@@ -27,18 +27,20 @@ export default function TonContribution() {
           <li className="font-medium"><span aria-hidden="true" className="mr-1">🏅</span> {contribution.hallOfFame}</li>
         </ul>
         <TechTags items={contribution.tags[lang]} />
-        <button
-          type="button"
-          className="button mt-4"
-          aria-haspopup="dialog"
-          aria-label={`${t.actions.details} · ${contribution.title}`}
-          onClick={(event) => {
-            event.currentTarget.focus({ preventScroll: true })
-            setRequest((previous) => previous + 1)
-          }}
-        >
-          {t.actions.details}
-        </button>
+        <div className="mt-auto">
+          <button
+            type="button"
+            className="button mt-4"
+            aria-haspopup="dialog"
+            aria-label={`${t.actions.details} · ${contribution.title}`}
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true })
+              setRequest((previous) => previous + 1)
+            }}
+          >
+            {t.actions.details}
+          </button>
+        </div>
       </div>
 
       {request > 0 && (

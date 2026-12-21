@@ -1,11 +1,10 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useCallback, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { content, type ContentBundle, type Lang } from '../data/content'
 
 interface LanguageContextValue {
   lang: Lang
   setLang: (lang: Lang) => void
-  toggleLang: () => void
   t: ContentBundle
 }
 
@@ -47,12 +46,9 @@ function detectFromBrowser(): Lang {
 
 /** Определение языка по региону через IP (без ключа API). При недоступности сети
  *  или тайм-ауте — тихо возвращает null, и остаётся синхронная догадка. */
-async function detectFromIP(): Promise<Lang | null> {
+async function detectFromIP(signal: AbortSignal): Promise<Lang | null> {
   try {
-    const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), 2500)
-    const res = await fetch('https://ipapi.co/json/', { signal: controller.signal })
-    clearTimeout(timeout)
+    const res = await fetch('https://ipapi.co/json/', { signal })
     if (!res.ok) return null
     const data = await res.json()
     const code = (data?.country_code as string | undefined)?.toUpperCase()
@@ -63,37 +59,42 @@ async function detectFromIP(): Promise<Lang | null> {
   }
 }
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(() => {
-    if (typeof window === 'undefined') return 'ru'
+function readPreference(): Lang | null {
+  try {
     const saved = window.localStorage.getItem(STORAGE_KEY)
-    if (saved === 'ru' || saved === 'en') return saved
-    return detectFromBrowser()
-  })
-
-  const setLang = (l: Lang) => {
-    setLangState(l)
-    try {
-      window.localStorage.setItem(STORAGE_KEY, l)
-    } catch {
-      // localStorage может быть недоступен (приватный режим и т.п.) — не критично
-    }
+    return saved === 'ru' || saved === 'en' ? saved : null
+  } catch {
+    return null
   }
+}
 
-  const toggleLang = () => setLang(lang === 'ru' ? 'en' : 'ru')
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const [preferred, setPreferred] = useState(readPreference)
+  const [detected, setDetected] = useState<Lang>(detectFromBrowser)
+  const lang = preferred ?? detected
 
-  // Уточняем язык по IP-региону только если пользователь ещё не делал осознанный выбор
-  useEffect(() => {
-    const saved = window.localStorage.getItem(STORAGE_KEY)
-    if (saved === 'ru' || saved === 'en') return
-    let cancelled = false
-    detectFromIP().then((detected) => {
-      if (detected && !cancelled) setLangState(detected)
-    })
-    return () => {
-      cancelled = true
+  const setLang = useCallback((next: Lang) => {
+    setPreferred(next)
+    try {
+      window.localStorage.setItem(STORAGE_KEY, next)
+    } catch {
+      // При недоступном хранилище выбор действует до перезагрузки.
     }
   }, [])
+
+  useEffect(() => {
+    if (preferred) return
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 2500)
+    detectFromIP(controller.signal).then((result) => {
+      clearTimeout(timeout)
+      if (result && !controller.signal.aborted) setDetected(result)
+    })
+    return () => {
+      clearTimeout(timeout)
+      controller.abort()
+    }
+  }, [preferred])
 
   useEffect(() => {
     const { title, description } = content[lang].meta
@@ -111,8 +112,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [lang])
 
   const value = useMemo<LanguageContextValue>(
-    () => ({ lang, setLang, toggleLang, t: content[lang] }),
-    [lang],
+    () => ({ lang, setLang, t: content[lang] }),
+    [lang, setLang],
   )
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>

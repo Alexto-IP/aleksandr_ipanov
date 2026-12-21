@@ -1,7 +1,10 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import type { ExperienceEntry } from '../data/experience'
 import { useLanguage } from '../i18n/LanguageContext'
+import CaseStudy from './CaseStudy'
 import DetailsDialog from './DetailsDialog'
+import OrdersDemo from './OrdersDemo'
+import RecoDemo from './RecoDemo'
 import ScanDemo from './ScanDemo'
 import TechTags from './TechTags'
 
@@ -17,60 +20,69 @@ function DetailList({ group }: { group: DetailGroup }) {
   return (
     <>
       {group.title && <h3 className="mb-3 text-base font-semibold">{group.title}</h3>}
-      <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted marker:text-accent">
+      <ul role="list" className="diamond-list space-y-2 text-sm leading-relaxed text-muted">
         {group.items.map((item) => <li key={item}>{item}</li>)}
       </ul>
     </>
   )
 }
 
-function WorkStages({ details, request }: { details: DetailGroup[]; request: Request }) {
-  const { t } = useLanguage()
+interface Tab {
+  label: string
+  icon?: string
+  content: ReactNode
+}
+
+function ExperienceTabs({ label, tabs, primary = false }: { label: string; tabs: Tab[]; primary?: boolean }) {
   const id = useId()
-  const [selection, setSelection] = useState<{ request: Request; index: number }>()
-  const stages = frameworks.flatMap((framework) => {
-    const group = details.find(({ framework: groupFramework }) => groupFramework === framework.id)
-    return group ? [{ ...framework, group }] : []
-  })
-  const current = selection?.request === request ? selection.index : 0
+  const [current, setCurrent] = useState(0)
+
+  function select(index: number) {
+    setCurrent(index)
+    const tab = document.getElementById(`${id}-tab-${index}`)
+    const dialog = tab?.closest('dialog')
+    if (primary && dialog) dialog.scrollTop = 0
+    tab?.focus({ preventScroll: true })
+  }
 
   return (
     <div>
-      <div role="tablist" aria-label={t.actions.workStages} className="flex flex-wrap gap-2 border-b border-line pb-3">
-        {stages.map((stage, index) => (
+      <div role="tablist" aria-label={label} className={primary ? 'flex border-b border-line' : 'flex flex-wrap gap-2'}>
+        {tabs.map((tab, index) => (
           <button
-            key={stage.id}
+            key={tab.label}
             id={`${id}-tab-${index}`}
             type="button"
             role="tab"
             aria-selected={current === index}
             aria-controls={`${id}-panel-${index}`}
             tabIndex={current === index ? 0 : -1}
-            className="button"
-            onClick={() => setSelection({ request, index })}
+            className={primary
+              ? 'flex-1 border-b-2 border-transparent py-3 text-sm font-semibold text-muted hover:text-ink aria-selected:border-accent aria-selected:text-accent sm:flex-none sm:px-5'
+              : 'button'}
+            onClick={() => select(index)}
             onKeyDown={(event) => {
               const indexes: Record<string, number | undefined> = {
-                ArrowLeft: (index + stages.length - 1) % stages.length,
-                ArrowRight: (index + 1) % stages.length,
+                ArrowLeft: (index + tabs.length - 1) % tabs.length,
+                ArrowRight: (index + 1) % tabs.length,
                 Home: 0,
-                End: stages.length - 1,
+                End: tabs.length - 1,
               }
               const next = indexes[event.key]
 
               if (next === undefined) return
               event.preventDefault()
-              setSelection({ request, index: next })
-              document.getElementById(`${id}-tab-${next}`)?.focus()
+              select(next)
             }}
           >
-            <img src={`${import.meta.env.BASE_URL}logos/${stage.id}.svg`} alt="" width={18} height={18} className="h-[18px] w-[18px] object-contain" />
-            {stage.label}
+            {tab.icon && <img src={tab.icon} alt="" width={18} height={18} className="h-[18px] w-[18px] object-contain" />}
+            {tab.label}
           </button>
         ))}
       </div>
-      {stages.map((stage, index) => (
+      {tabs.map((tab, index) => (
         <div
-          key={stage.id}
+          key={tab.label}
           role="tabpanel"
           id={`${id}-panel-${index}`}
           aria-labelledby={`${id}-tab-${index}`}
@@ -78,32 +90,65 @@ function WorkStages({ details, request }: { details: DetailGroup[]; request: Req
           tabIndex={0}
           className="mt-4"
         >
-          <DetailList group={stage.group} />
+          {current === index && tab.content}
         </div>
       ))}
     </div>
   )
 }
 
-export default function ExperienceDialog({ job, request }: { job: ExperienceEntry; request: Request }) {
+function WorkDetails({ job }: { job: ExperienceEntry }) {
   const { t } = useLanguage()
+  const stages = frameworks.flatMap(({ id, label }) => {
+    const group = job.details.find((item) => item.framework === id)
+    return group ? [{
+      label,
+      icon: `${import.meta.env.BASE_URL}logos/${id}.svg`,
+      content: <DetailList group={group} />,
+    }] : []
+  })
+
   return (
-    <DetailsDialog title={job.role} organization={job.company} period={job.period} request={request}>
+    <div className="space-y-6">
       <p className="leading-relaxed text-muted">{job.summary}</p>
-      {job.id === 'emitech' && (
-        <div className="rounded-xl border border-line bg-bg p-4 sm:p-5">
-          <ScanDemo />
-        </div>
-      )}
-      {job.details.some((group) => group.framework) ? (
-        <WorkStages details={job.details} request={request} />
+      {stages.length ? (
+        <ExperienceTabs label={t.actions.workStages} tabs={stages} />
       ) : (
         job.details.map((group) => <DetailList key={group.title ?? group.items[0]} group={group} />)
       )}
       <div>
+        {job.caseStudy && <CaseStudy study={job.caseStudy} />}
         <h3 className="mb-3 text-base font-semibold">{t.actions.stack}</h3>
         <TechTags items={job.technologies} />
       </div>
+    </div>
+  )
+}
+
+interface Props {
+  job: ExperienceEntry
+  request: Request
+  onClose: () => void
+}
+
+export default function ExperienceDialog({ job, request, onClose }: Props) {
+  const { t } = useLanguage()
+  const labels = t.sections.experience
+  const demo = { emitech: <ScanDemo />, aventra: <OrdersDemo />, fnd: <RecoDemo /> }[job.id]
+  const details = <WorkDetails job={job} />
+
+  return (
+    <DetailsDialog title={job.role} organization={job.company} period={job.period} request={request} onClose={onClose}>
+      {demo ? (
+        <ExperienceTabs
+          primary
+          label={job.company}
+          tabs={[
+            { label: labels.title, content: details },
+            { label: labels.demo, content: demo },
+          ]}
+        />
+      ) : details}
     </DetailsDialog>
   )
 }

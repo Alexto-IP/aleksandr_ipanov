@@ -7,9 +7,10 @@ interface Props {
   period: string
   request: object | number
   children: ReactNode
+  onClose?: () => void
 }
 
-export default function DetailsDialog({ title, organization, period, request, children }: Props) {
+export default function DetailsDialog({ title, organization, period, request, children, onClose }: Props) {
   const { t } = useLanguage()
   const titleId = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -29,6 +30,9 @@ export default function DetailsDialog({ title, organization, period, request, ch
       ref={dialogRef}
       className="details-dialog"
       aria-labelledby={titleId}
+      onClose={(event) => {
+        if (!event.currentTarget.open) onClose?.()
+      }}
       onPointerDown={(event) => {
         backdropPressed.current = event.target === event.currentTarget
       }}

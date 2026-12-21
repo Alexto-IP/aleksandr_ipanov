@@ -9,20 +9,25 @@ export default function Hero() {
   const { profile, hero } = t
 
   return (
-    <section id="top" className="mx-auto max-w-6xl px-5 pb-12 pt-8 sm:px-8 md:py-14 lg:py-20">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-4 sm:gap-x-6 md:gap-x-10">
-        <div className="min-w-0">
-          <h1 className="text-4xl font-semibold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-7xl">{profile.name}</h1>
-          <p className="mt-2 text-xl font-medium leading-snug text-accent lg:text-2xl">{profile.role}</p>
+    <section id="top" className="mx-auto max-w-6xl px-5 pb-10 pt-7 sm:px-8 md:py-12 lg:py-[4.25rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-3 sm:gap-x-6 md:gap-x-10">
+        <div className="contents md:block">
+          <h1 className="self-center text-4xl font-semibold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-7xl">{profile.name}</h1>
+          <p className="col-span-2 text-balance text-xl font-medium leading-snug text-accent md:mt-2 lg:text-2xl">{profile.role}</p>
         </div>
-        <img
-          src={profile.avatarUrl}
-          alt=""
-          width={256}
-          height={256}
-          fetchPriority="high"
-          className="col-start-2 row-start-1 mt-6 h-16 w-16 self-center rounded-full object-cover ring-1 ring-line sm:h-20 sm:w-20 md:row-span-2 md:mt-0 md:h-52 md:w-52 md:rounded-xl lg:h-64 lg:w-64"
-        />
+        <div className="portrait relative col-start-2 row-start-1 h-20 w-20 self-center md:row-span-2 md:h-52 md:w-52 lg:h-64 lg:w-64">
+          <img
+            src={profile.avatarUrl}
+            alt=""
+            width={256}
+            height={256}
+            fetchPriority="high"
+            className="h-full w-full rounded-full object-cover md:rounded-sm"
+          />
+          {['left-0 top-0', 'right-0 top-0 rotate-90', 'bottom-0 right-0 rotate-180', 'bottom-0 left-0 -rotate-90'].map((corner) => (
+            <span key={corner} aria-hidden="true" className={`portrait-corner ${corner}`} />
+          ))}
+        </div>
         <div className="col-span-2 min-w-0 md:col-span-1">
           <p className="text-sm font-semibold text-ink">{profile.experienceYears}</p>
           <p className="mt-2 max-w-xl leading-relaxed text-muted">{profile.summary}</p>

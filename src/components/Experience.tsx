@@ -21,16 +21,19 @@ export default function Experience() {
   const [selection, setSelection] = useState<{ id: string }>()
   const timeline = useRef<HTMLDivElement>(null)
 
-  // зажигаем ромбы, когда до них доходит заполнение линии
+  // линия пути и ромбы следуют за прокруткой (без animation-timeline, он не работает в Safari)
   useEffect(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let frame = 0
     const update = () => {
       frame = 0
       const root = timeline.current
-      const fill = root?.querySelector('.experience-timeline-fill')?.getBoundingClientRect()
-      root?.querySelectorAll('.experience-event').forEach((event) => {
-        const markerY = event.getBoundingClientRect().top + 26
-        event.classList.toggle('is-reached', !!fill && fill.height > 0 && fill.bottom >= markerY)
+      if (!root || reduceMotion.matches) return
+      const box = root.getBoundingClientRect()
+      const fillHeight = Math.min(Math.max(window.innerHeight * 0.6 - box.top, 0), box.height)
+      root.style.setProperty('--path-progress', String(box.height ? fillHeight / box.height : 0))
+      root.querySelectorAll('.experience-event').forEach((event) => {
+        event.classList.toggle('is-reached', box.top + fillHeight >= event.getBoundingClientRect().top + 26)
       })
     }
     const schedule = () => { frame ||= requestAnimationFrame(update) }
@@ -100,7 +103,9 @@ export default function Experience() {
           })}
         </ol>
       </div>
-      {selectedJob && selection && <ExperienceDialog job={selectedJob} request={selection} />}
+      {selectedJob && selection && (
+        <ExperienceDialog job={selectedJob} request={selection} onClose={() => setSelection(undefined)} />
+      )}
     </section>
   )
 }

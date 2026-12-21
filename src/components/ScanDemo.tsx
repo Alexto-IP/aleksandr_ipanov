@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { useLanguage } from '../i18n/LanguageContext'
 
 // Демонстрационные данные, не связаны с материалами работодателя
@@ -8,13 +8,12 @@ const toes = [
 ]
 
 const copy = {
-  ru: { title: 'Сканирование стопы', again: 'Сканировать снова', note: 'Упрощённая иллюстрация с выдуманными данными.', length: 'Длина', width: 'Ширина', size: 'Размер EU' },
-  en: { title: 'Foot scan', again: 'Scan again', note: 'A simplified illustration with made-up data.', length: 'Length', width: 'Width', size: 'EU size' },
+  ru: { title: 'Демо: сканирование стопы', again: 'Сканировать снова', note: 'Упрощённая иллюстрация с выдуманными данными.', length: 'Длина', width: 'Ширина', size: 'Размер EU' },
+  en: { title: 'Demo: foot scan', again: 'Scan again', note: 'A simplified illustration with made-up data.', length: 'Length', width: 'Width', size: 'EU size' },
 }
 
 export default function ScanDemo() {
   const { lang } = useLanguage()
-  const patternId = useId()
   const [run, setRun] = useState(0)
   const text = copy[lang]
   const rows = [[text.length, '265 mm'], [text.width, '98 mm'], [text.size, '42']]
@@ -25,13 +24,13 @@ export default function ScanDemo() {
       <div className="flex flex-wrap items-center gap-6">
         <svg key={run} viewBox="0 0 120 220" className="h-52 w-28 shrink-0 text-[#664EF2]" aria-hidden="true">
           <defs>
-            <pattern id={patternId} width="7" height="7" patternUnits="userSpaceOnUse">
+            <pattern id="scan-dots" width="7" height="7" patternUnits="userSpaceOnUse">
               <circle cx="2" cy="2" r="1.2" fill="currentColor" />
             </pattern>
           </defs>
-          <path d={foot} fill={`url(#${patternId})`} stroke="currentColor" strokeWidth="1.5" className="scan-cloud" />
+          <path d={foot} fill="url(#scan-dots)" stroke="currentColor" strokeWidth="1.5" className="scan-cloud" />
           {toes.map(([cx, cy, rx, ry]) => (
-            <ellipse key={cx} cx={cx} cy={cy} rx={rx} ry={ry} fill={`url(#${patternId})`} stroke="currentColor" strokeWidth="1.5" className="scan-cloud" />
+            <ellipse key={cx} cx={cx} cy={cy} rx={rx} ry={ry} fill="url(#scan-dots)" stroke="currentColor" strokeWidth="1.5" className="scan-cloud" />
           ))}
           <path d="M8 4h104" stroke="currentColor" strokeWidth="2" className="scan-line" />
         </svg>
@@ -44,7 +43,7 @@ export default function ScanDemo() {
               </div>
             ))}
           </dl>
-          <button type="button" className="button motion-reduce:hidden" onClick={() => setRun((previous) => previous + 1)}>{text.again}</button>
+          <button type="button" className="button motion-reduce:hidden" onClick={() => setRun(run + 1)}>{text.again}</button>
           <p className="text-xs text-muted">{text.note}</p>
         </div>
       </div>

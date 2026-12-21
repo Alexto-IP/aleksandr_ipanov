@@ -23,3 +23,8 @@ pnpm-debug.log*
 # OS files
 .DS_Store
 Thumbs.db
+
+# TypeScript build output
+*.tsbuildinfo
+/vite.config.js
+/vite.config.d.ts

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img" aria-label="Decorative portrait corner">
+  <g stroke="#982A32" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M4 44V15l2.75-2.75M12.25 6.75 15 4h29" stroke-width="1.5"/>
+    <path d="M9 29V17l8-8h12" stroke-width=".8" opacity=".65"/>
+    <path d="m9.5 4 5.5 5.5L9.5 15 4 9.5Z" stroke-width="1.2"/>
+    <path d="m9.5 7.1 2.4 2.4-2.4 2.4-2.4-2.4Z" fill="#982A32" stroke="none"/>
+  </g>
+</svg>

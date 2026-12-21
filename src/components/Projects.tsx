@@ -1,15 +1,109 @@
-import { useEffect, useState, type CSSProperties } from 'react'
-import { categoryLabels, projects, type Project } from '../data/projects'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { categoryLabels, detailLabels, moreProjects, projects, type Project } from '../data/projects'
+import DetailsDialog from './DetailsDialog'
 import { useLanguage } from '../i18n/LanguageContext'
 import { updateWithTransition } from '../viewTransitions'
 import SectionHeading from './SectionHeading'
 import TechTags from './TechTags'
 import TonContribution from './TonContribution'
 
-const filters = ['all', 'research', ...new Set(projects.filter((project) => project.category !== 'research').map((project) => project.category))] as const
+type Filter = 'all' | Project['category']
+
+const filters = Array.from(new Set<Filter>(['all', 'research', ...projects.map((project) => project.category)]))
+
+function groupProjects(filter: Filter) {
+  const featured: Project[] = []
+  const priority: Project[] = []
+  const extra: Project[] = []
+  const backend: Project[] = []
+
+  for (const project of projects) {
+    if (filter !== 'all' && project.category !== filter) continue
+    if (project.featured) featured.push(project)
+    else if (project.priority) priority.push(project)
+    else if (project.category === 'backend') backend.push(project)
+    else extra.push(project)
+  }
+
+  return { featured, priority, extra, backend }
+}
+
+function renderCard(project: Project) {
+  return <ProjectCard project={project} key={project.id} />
+}
+
+function ProjectLinks({ project }: { project: Project }) {
+  const { t } = useLanguage()
+  return (
+    <>
+      {project.demoHref && (
+        <a data-demo href={project.demoHref} target="_blank" rel="noreferrer" className="button" aria-label={`${t.projectLabels.demo} · ${project.name}`}>
+          {t.projectLabels.demo}
+        </a>
+      )}
+      {project.href && (
+        <a href={project.href} target="_blank" rel="noreferrer" className="button" aria-label={`${t.projectLabels.repo} · ${project.name}`}>
+          {t.projectLabels.repo}
+        </a>
+      )}
+    </>
+  )
+}
+
+function ProjectMedia({ project }: { project: Project }) {
+  const { lang } = useLanguage()
+  const labels = detailLabels[lang]
+  const video = useRef<HTMLVideoElement>(null)
+  const [paused, setPaused] = useState(true)
+  const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setReduced(media.matches)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+
+  if (!project.image) return null
+  const poster = import.meta.env.BASE_URL + project.image
+  if (!project.demoVideo || reduced || failed) {
+    return <img src={poster} alt={project.name} className="h-auto w-full" />
+  }
+
+  return (
+    <div className="relative">
+      <video
+        ref={video}
+        className="aspect-video w-full"
+        src={import.meta.env.BASE_URL + project.demoVideo}
+        poster={poster}
+        aria-label={project.name}
+        autoPlay muted loop playsInline preload="none"
+        onPlay={() => setPaused(false)}
+        onPause={() => setPaused(true)}
+        onError={() => setFailed(true)}
+      />
+      <button
+        type="button"
+        className="button absolute bottom-2 right-2"
+        onClick={() => {
+          const player = video.current
+          if (player?.paused) void player.play().catch(() => setFailed(true))
+          else player?.pause()
+        }}
+      >
+        {paused ? labels.play : labels.pause}
+      </button>
+    </div>
+  )
+}
 
 function ProjectCard({ project }: { project: Project }) {
   const { t, lang } = useLanguage()
+  const [open, setOpen] = useState(false)
+  const details = project.details?.[lang]
+  const labels = detailLabels[lang]
   const isResearch = project.category === 'research'
 
   return (
@@ -18,51 +112,105 @@ function ProjectCard({ project }: { project: Project }) {
       style={{ '--project-transition-name': `project-${project.id}` } as CSSProperties}
     >
       {project.image && (
-        <div className="project-preview">
-          <img src={`${import.meta.env.BASE_URL}${project.image}`} alt="" loading="lazy" decoding="async" className={project.featured && project.id !== 'quizmaster' ? 'object-contain' : 'object-cover object-top'} />
+        <div className={project.id === 'moon-courier-crisis' ? 'project-preview game-preview' : 'project-preview'}>
+          <img src={`${import.meta.env.BASE_URL}${project.image}`} alt="" loading="lazy" decoding="async" className={project.id === 'moon-courier-crisis' ? 'object-contain brightness-125' : 'object-cover object-top'} />
         </div>
       )}
       <div className={`flex min-w-0 flex-1 flex-col items-start ${project.featured ? 'p-5 sm:p-7 lg:justify-center lg:p-8' : 'p-4 sm:p-5'}`}>
         <p className="text-xs font-medium text-accent">{isResearch ? t.projectLabels.research : categoryLabels[lang][project.category]}</p>
         <h3 className={`mt-1 break-words font-semibold tracking-tight ${project.featured ? 'text-2xl sm:text-3xl' : 'text-base'}`}>{project.name}</h3>
         {project.status && <p className="tech-tag mt-2 text-accent">{t.projectLabels[project.status]}</p>}
-        <div className={`mb-4 mt-2 space-y-2 leading-relaxed text-muted ${project.featured ? 'max-w-lg' : 'text-sm'}`}>
-          <p>{project.description[lang]}</p>
-          {project.implementation && <p className="text-sm">{project.implementation[lang]}</p>}
-        </div>
+        <p className={`mb-4 mt-2 leading-relaxed text-muted ${project.featured ? 'max-w-lg' : 'text-sm'}`}>
+          {project.description[lang]}
+        </p>
         <TechTags items={project.technologies} />
-        {(project.href || project.demoHref) && (
-          <div className="mt-4 flex flex-wrap gap-2 text-sm">
-            {project.demoHref && (
-              <a data-demo href={project.demoHref} target="_blank" rel="noreferrer" className="button" aria-label={`${t.projectLabels.demo} · ${project.name}`}>
-                {t.projectLabels.demo}
-              </a>
-            )}
-            {project.href && (
-              <a href={project.href} target="_blank" rel="noreferrer" className="button" aria-label={`${t.projectLabels.repo} · ${project.name}`}>
-                {t.projectLabels.repo}
-              </a>
+        {(project.href || project.demoHref || details) && (
+          <div className={`flex flex-wrap gap-2 pt-4 text-sm ${project.featured ? '' : 'mt-auto'}`}>
+            <ProjectLinks project={project} />
+            {details && (
+              <button
+                type="button"
+                className="button"
+                aria-haspopup="dialog"
+                aria-label={`${t.actions.details} · ${project.name}`}
+                onClick={(event) => {
+                  event.currentTarget.focus({ preventScroll: true })
+                  setOpen(true)
+                }}
+              >
+                {t.actions.details}
+              </button>
             )}
           </div>
         )}
       </div>
+      {open && details && (
+        <DetailsDialog
+          title={project.name}
+          organization={details.type}
+          period={details.role}
+          request={project}
+          onClose={() => setOpen(false)}
+        >
+          <ProjectMedia project={project} />
+          <TechTags items={[...project.technologies, ...details.extraTags]} />
+          <section>
+            <h3 className="mb-2 font-semibold">{labels.about}</h3>
+            <p className="text-sm leading-relaxed text-muted">{details.about}</p>
+          </section>
+          <section>
+            <h3 className="mb-2 font-semibold">{details.listTitle}</h3>
+            <ul role="list" className="diamond-list space-y-2 text-sm leading-relaxed text-muted">
+              {details.items.map((item) => <li key={item}>{item}</li>)}
+            </ul>
+          </section>
+          <section>
+            <h3 className="mb-2 font-semibold">{labels.approach}</h3>
+            <p className="text-sm leading-relaxed text-muted">{details.approach}</p>
+          </section>
+          {details.statusNote && (
+            <section>
+              <h3 className="mb-2 font-semibold text-accent">{labels.status}</h3>
+              <p className="text-sm leading-relaxed text-muted">{details.statusNote}</p>
+            </section>
+          )}
+          {(project.demoHref || project.href) && (
+            <div className="flex flex-wrap gap-2">
+              <ProjectLinks project={project} />
+            </div>
+          )}
+        </DetailsDialog>
+      )}
     </article>
   )
 }
 
 export default function Projects() {
   const { t, lang } = useLanguage()
-  const [filter, setFilter] = useState<(typeof filters)[number]>(() => (
+  const [filter, setFilter] = useState<Filter>(() => (
     window.location.hash === '#research' ? 'research' : 'all'
   ))
-  const showResearch = filter === 'all' || filter === 'research'
-  const visible = filter === 'all' ? projects : projects.filter((project) => project.category === filter)
-  const featured = visible.filter((project) => project.featured)
-  const compact = visible.filter((project) => !project.featured)
+  const [expanded, setExpanded] = useState(false)
+  const toggle = useRef<HTMLButtonElement>(null)
+  const collapseTop = useRef<number | null>(null)
+  const all = filter === 'all'
+  const { featured, priority, extra, backend } = groupProjects(filter)
+  const showTon = all || filter === 'research'
+  const extraCount = extra.length + backend.length + Number(showTon)
+  const hiddenCount = all ? extraCount : 0
+
+  useLayoutEffect(() => {
+    if (collapseTop.current !== null && toggle.current) {
+      const delta = toggle.current.getBoundingClientRect().top - collapseTop.current
+      window.scrollBy({ top: delta, behavior: 'instant' })
+    }
+    collapseTop.current = null
+  }, [expanded])
 
   useEffect(() => {
     const showResearchFromHash = () => {
       if (window.location.hash === '#research') {
+        setExpanded(false)
         setFilter('research')
       }
     }
@@ -94,7 +242,10 @@ export default function Projects() {
               if (category !== 'research' && window.location.hash === '#research') {
                 window.history.replaceState(null, '', '#projects')
               }
-              updateWithTransition(() => setFilter(category), { kind: 'projects' })
+              updateWithTransition(() => {
+                setFilter(category)
+                setExpanded(false)
+              }, { kind: 'projects' })
             }}
           >
             {categoryLabels[lang][category]}
@@ -104,15 +255,36 @@ export default function Projects() {
 
       {featured.length > 0 && (
         <div className="mt-5 grid gap-4">
-          {featured.map((project) => <ProjectCard project={project} key={project.id} />)}
+          {featured.map(renderCard)}
         </div>
       )}
-      {compact.length > 0 && (
-        <div className="project-grid mt-5">
-          {compact.filter((project) => project.category !== 'research' && project.category !== 'backend').map((project) => <ProjectCard project={project} key={project.id} />)}
-          {showResearch && <TonContribution />}
-          {compact.filter((project) => project.category === 'research').map((project) => <ProjectCard project={project} key={project.id} />)}
-          {compact.filter((project) => project.category === 'backend').map((project) => <ProjectCard project={project} key={project.id} />)}
+      {(priority.length > 0 || extraCount > 0) && (
+        <div id="compact-projects" className={all && !expanded ? 'mt-5 grid gap-4 md:grid-cols-2' : 'project-grid mt-5'}>
+          {priority.map(renderCard)}
+          {(!all || expanded) && (
+            <>
+              {extra.map(renderCard)}
+              {showTon && <TonContribution />}
+              {backend.map(renderCard)}
+            </>
+          )}
+        </div>
+      )}
+      {hiddenCount > 0 && (
+        <div className="mt-6 text-center">
+          <button
+            ref={toggle}
+            type="button"
+            className="button"
+            aria-expanded={expanded}
+            aria-controls="compact-projects"
+            onClick={(event) => {
+              if (expanded) collapseTop.current = event.currentTarget.getBoundingClientRect().top
+              setExpanded(!expanded)
+            }}
+          >
+            {expanded ? detailLabels[lang].less : moreProjects(lang, hiddenCount)}
+          </button>
         </div>
       )}
     </section>
